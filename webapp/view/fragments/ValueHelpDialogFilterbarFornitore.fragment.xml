@@ -1,41 +1,28 @@
-<core:FragmentDefinition
-    xmlns="sap.ui.comp.valuehelpdialog"
+<core:FragmentDefinition xmlns="sap.ui.comp.valuehelpdialog"
     xmlns:m="sap.m"
     xmlns:fb="sap.ui.comp.filterbar"
     xmlns:core="sap.ui.core">
 
     <!-- Dialog senza handler, key e desc -->
-    <ValueHelpDialog title="Fornitore">
+    <ValueHelpDialog title="Fornitore" supportMultiselect="{modelloValuehelp>/enableMultiselect}">
 
         <filterBar>
             <fb:FilterBar advancedMode="true" isRunningInValueHelpDialog="true">
                 <fb:filterGroupItems>
 
-                    <fb:FilterGroupItem
-                        groupName="__$INTERNAL$"
-                        name="Supplier"
-                        label="Fornitore"
-                        visibleInFilterBar="true">
+                    <fb:FilterGroupItem groupName="__$INTERNAL$" name="Supplier" label="Fornitore" visibleInFilterBar="true">
                         <fb:control>
                             <m:Input name="Supplier"/>
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
-                        groupName="__$INTERNAL$"
-                        name="OrganizationBPName1"
-                        label="Nome Fornitore"
-                        visibleInFilterBar="true">
+                    <fb:FilterGroupItem groupName="__$INTERNAL$" name="OrganizationBPName1" label="Nome Fornitore" visibleInFilterBar="true">
                         <fb:control>
                             <m:Input name="OrganizationBPName1"/>
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
-                        groupName="__$INTERNAL$"
-                        name="CityName"
-                        label="Città"
-                        visibleInFilterBar="true">
+                    <fb:FilterGroupItem groupName="__$INTERNAL$" name="CityName" label="Città" visibleInFilterBar="true">
                         <fb:control>
                             <m:Input name="CityName"/>
                         </fb:control>

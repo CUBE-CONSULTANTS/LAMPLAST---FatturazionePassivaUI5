@@ -11,8 +11,6 @@ sap.ui.define([
     "sap/m/p13n/SelectionController",
     'sap/m/p13n/SortController',
 
-
-
 ], function (
     Controller,
     Spreadsheet,
@@ -23,9 +21,19 @@ sap.ui.define([
     "use strict";
 
     return Controller.extend("com.zeim.fatturazionepassiva.controller.BaseController", {
+        openConfirmDialog: function (sMessage) {
 
-
-
+            return new Promise(function (resolve) {
+                sap.m.MessageBox.confirm(sMessage, {
+                    actions: [sap.m.MessageBox.Action.OK, sap.m.MessageBox.Action.CANCEL],
+                    emphasizedAction: sap.m.MessageBox.Action.OK,
+                    dependentOn: this.getView(),
+                    onClose: function (sAction) {
+                        resolve(sAction);
+                    }
+                });
+            }.bind(this));
+        },
         //Navigazione ad app standard bottone partitario fornitore
         onPartitarioFornitoreButtonPress: async function () {
             try {

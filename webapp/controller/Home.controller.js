@@ -998,19 +998,19 @@ sap.ui.define([
 
         _bloccaFatturaSingola: async function (sId, sMotivo) {
             const oODataModel = this.getOwnerComponent().getModel("mainService");
-            sap.ui.core.BusyIndicator.show(0);
 
             try {
+                this.getView().setBusyIndicatorDelay(0);
+                this.getView().setBusy(true)
                 await this._putBloccoMotivo(oODataModel, sId, sMotivo);
             } catch (e) {
                 sap.m.MessageBox.error("Errore nel blocco fattura (PUT).");
                 return;
             } finally {
-                sap.ui.core.BusyIndicator.hide();
+                this.getView().setBusy(false)
             }
 
             try {
-
                 const oJson = this.getView().getModel("fattureModel");
                 if (this._sBloccaRowPath) {
                     oJson.setProperty(this._sBloccaRowPath + "/CodBlocco", true);
@@ -1121,9 +1121,11 @@ sap.ui.define([
 
         _sbloccaFatturaSingola: async function (sId) {
             const oODataModel = this.getOwnerComponent().getModel("mainService");
-            sap.ui.core.BusyIndicator.show(0);
 
             try {
+                this.getView().setBusyIndicatorDelay(0);
+                this.getView().setBusy(true)
+
                 await this._putSblocca(oODataModel, sId);
 
                 const oJson = this.getView().getModel("fattureModel");
@@ -1139,7 +1141,7 @@ sap.ui.define([
                 console.error(e);
                 sap.m.MessageBox.error("Errore nello sblocco fattura.");
             } finally {
-                sap.ui.core.BusyIndicator.hide();
+                this.getView().setBusy(false)
             }
         },
 
@@ -1487,10 +1489,10 @@ sap.ui.define([
 
             const oODataModel = this.getOwnerComponent().getModel("mainService");
 
-            sap.ui.core.BusyIndicator.show(0);
 
             try {
-
+                this.getView().setBusyIndicatorDelay(0);
+                this.getView().setBusy(true)
                 const aAlreadyArchivedIds = [];
 
                 for (let i = 0; i < aRows.length; i++) {
@@ -1502,7 +1504,6 @@ sap.ui.define([
                     }
                 }
 
-                sap.ui.core.BusyIndicator.hide();
 
                 if (aAlreadyArchivedIds.length) {
 
@@ -1523,6 +1524,9 @@ sap.ui.define([
                 sap.ui.core.BusyIndicator.hide();
                 sap.m.MessageBox.error("Errore durante la verifica archiviazione.");
                 return;
+            }
+            finally {
+                this.getView().setBusy(false)
             }
 
             sap.m.MessageBox.confirm(
@@ -1562,17 +1566,17 @@ sap.ui.define([
         _archiviaFattureMassive: async function (aRows) {
 
             const oODataModel = this.getOwnerComponent().getModel("mainService");
-            sap.ui.core.BusyIndicator.show(0);
 
             try {
-
+                this.getView().setBusyIndicatorDelay(0);
+                this.getView().setBusy(true)
                 await Promise.all(aRows.map(r => this._putArchivia(oODataModel, r.Id)));
 
                 const aIds = aRows.map(r => r.Id);
                 this._removeRowsByIds(aIds);
 
             } finally {
-                sap.ui.core.BusyIndicator.hide();
+                this.getView().setBusy(false)
             }
         },
 
@@ -1679,7 +1683,8 @@ sap.ui.define([
                 onClose: function (sAction) {
                     if (sAction !== sap.m.MessageBox.Action.OK) return;
 
-                    sap.ui.core.BusyIndicator.show(0);
+                    this.getView().setBusyIndicatorDelay(0);
+                    this.getView().setBusy(true)
 
                     this._unarchiveByIds(aIds).then((res) => {
                         const aOk = res.ok || [];
@@ -1701,7 +1706,7 @@ sap.ui.define([
                     }).catch(() => {
                         sap.m.MessageBox.error("Errore durante annullamento archiviazione.");
                     }).finally(() => {
-                        sap.ui.core.BusyIndicator.hide();
+                        this.getView().setBusy(false)
                     });
 
                 }.bind(this)
@@ -1730,7 +1735,7 @@ sap.ui.define([
                     error: () => {
                         sap.ui.core.BusyIndicator.hide();
                         reject();
-                    }
+                    },
                 });
             });
         },

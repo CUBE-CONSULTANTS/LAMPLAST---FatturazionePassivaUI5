@@ -18,8 +18,8 @@ sap.ui.define([
             this.oRouter.getRoute("OrdineAcquistoDettaglio").attachPatternMatched(this._onObjectMatched, this);
         },
 
-        _onObjectMatched: function (oEvent) {
-            this._handleRoute(oEvent)
+        _onObjectMatched: async function (oEvent) {
+            await this._handleRoute(oEvent)
             this.onOpenDialogForAdd()
         },
         _handleRoute: async function (oEvent) {
@@ -76,25 +76,36 @@ sap.ui.define([
             const objSelected = oEvent.getSource().getSelectedItems().map(x => x.getBindingContext("createInvoice").getObject())
             this.getView().getModel("createInvoice").setProperty("/objSelected", objSelected)
         },
-        //TODO da gestire
-        onDeleteRowDetail: function (oEvent) {
-            const oTable = this.getView().byId("rowTable");
-            const aIndices = oTable.getSelectedIndices();
+        onDeleteRowDetail: async function (oEvent) {
+            const response = await this.openConfirmDialog("Sei sicuro di voler cancellare le righe selezionate?")
+            if (response == 'OK') {
+                const oTable = this.getView().byId("rowTable");
+                const aSelectedIndices = oTable.getSelectedIndices();
 
-            if (aIndices.length === 0) {
-                sap.m.MessageToast.show("Seleziona almeno una riga");
-                return;
+                if (aSelectedIndices.length === 0) {
+                    sap.m.MessageToast.show("Seleziona almeno una riga");
+                    return;
+                }
+
+                const oModel = this.getView().getModel();
+                const sPath = "/row";
+                const aData = oModel.getProperty(sPath) || [];
+
+                const aObjectsToDelete = aSelectedIndices
+                    .map((iIndex) => {
+                        const oContext = oTable.getContextByIndex(iIndex);
+                        return oContext ? oContext.getObject() : null;
+                    })
+                    .filter(Boolean);
+
+                const aNewData = aData.filter((oItem) => !aObjectsToDelete.includes(oItem));
+
+                oModel.setProperty(sPath, aNewData);
+                oTable.clearSelection();
+                sap.m.MessageToast.show(aObjectsToDelete.length + " righe eliminate");
             }
-            const oModel = this.getView().getModel();
-            const sPath = "/row";
-            const aData = oModel.getProperty(sPath);
 
-            const aNewData = aData.filter((oItem, i) => !aIndices.includes(i));
-
-            oModel.setProperty(sPath, aNewData);
-            oTable.clearSelection();
         },
-
         onAddRow: function () {
             const objSelected = this.getView().getModel("createInvoice").getProperty("/objSelected")
             this.getView().getModel().setProperty("/row", this.getView().getModel().getProperty("/row").concat(objSelected))

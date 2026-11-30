@@ -76,11 +76,13 @@ sap.ui.define([
   }
 
   return {
-    openValueHelp: function (oController, sFragmentName, sModelName, sEntityPath, oSettings) {
+    openValueHelp: function (oController, sFragmentName, sModelName, sEntityPath, oSettings, enableMultiselect = true) {
       Fragment.load({ name: sFragmentName, controller: oController }).then(function (oDialog) {
 
-
-
+        oDialog.setModel(
+          new sap.ui.model.json.JSONModel({ enableMultiselect: enableMultiselect }),
+          "modelloValuehelp"
+        );
         oDialog.setKey(oSettings.key);
         oDialog.setDescriptionKey(oSettings.desc);
         oDialog.setRangeKeyFields([{ key: oSettings.key, label: oSettings.key, type: "string" }]);

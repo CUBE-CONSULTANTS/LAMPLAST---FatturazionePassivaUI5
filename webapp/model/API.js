@@ -9,7 +9,6 @@ sap.ui.define([
 
         return {
             _getData: function ({ model, entity, filterArray = [], params = {} }) {
-
                 console.log("entity", entity)
                 return new Promise(
                     function (resolve, reject) {

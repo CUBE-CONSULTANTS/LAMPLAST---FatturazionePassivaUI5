@@ -304,8 +304,8 @@ sap.ui.define([
                 }
 
                 try {
-                    sap.ui.core.BusyIndicator.show(0)
-
+                    this.getView().setBusyIndicatorDelay(0);
+                    this.getView().setBusy(true)
                     const oData = await API._getData({
                         model: oODataModel,
                         entity: sEntity,
@@ -325,7 +325,7 @@ sap.ui.define([
                     console.error("Errore caricamento fatture:", error)
                     sap.m.MessageToast.show("Errore nel caricamento fatture.")
                 } finally {
-                    sap.ui.core.BusyIndicator.hide()
+                    this.getView().setBusy(false)
                 }
             },
 
