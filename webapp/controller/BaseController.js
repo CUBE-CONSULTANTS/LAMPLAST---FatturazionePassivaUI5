@@ -1116,5 +1116,20 @@ sap.ui.define([
             const aInitial = this._aInitialColumnOrder || oColumn.getParent().getColumns()
             return "__column_" + aInitial.indexOf(oColumn)
         },
+        //recupero nome fornitore 
+        _getSupplierName: function (sSupplier) {
+            const oModel = this.getOwnerComponent().getModel("mainService");
+
+            const sPath = oModel.createKey("/zeim_search_supplier_data", {
+                Supplier: sSupplier
+            });
+
+            return new Promise((resolve, reject) => {
+                oModel.read(sPath, {
+                    success: (oData) => { resolve(oData.SupplierName) },
+                    error: reject
+                });
+            });
+        }
     });
 });

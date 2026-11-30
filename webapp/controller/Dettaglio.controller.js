@@ -351,8 +351,6 @@ sap.ui.define([
             }
         },
 
-
-
         getLista_movimenti_ordine: async function (params) {
             const oDataCall = await this._loadMovimenti(params)
             let aSupplier = [];
@@ -424,20 +422,5 @@ sap.ui.define([
             }
 
         },
-
-        _getSupplierName: function (sSupplier) {
-            const oModel = this.getOwnerComponent().getModel("mainService");
-
-            const sPath = oModel.createKey("/zeim_search_supplier_data", {
-                Supplier: sSupplier
-            });
-
-            return new Promise((resolve, reject) => {
-                oModel.read(sPath, {
-                    success: (oData) => { resolve(oData.SupplierName) },
-                    error: reject
-                });
-            });
-        }
     });
 });

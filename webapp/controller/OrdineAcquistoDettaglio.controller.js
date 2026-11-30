@@ -61,16 +61,91 @@ sap.ui.define([
             }
         },
         onOpenDialogForAdd: async function () {
+            const { SelectedInvoice: objSelected = {}, SupplierInfo: objSelectedFattura = {} } = this.getView().getModel().getProperty("/")
             if (!this._addRowForCreateInvoice) {
                 this._addRowForCreateInvoice = await this.loadFragment({
                     name: "com.zeim.fatturazionepassiva.view.fragments.dialogCreaFattura"
                 });
                 this.getView().addDependent(this._addRowForCreateInvoice);
             }
-            this.getView().setModel(new sap.ui.model.json.JSONModel({
-                data: mockData.getMockDataCreateInvoiceSap()
-            }), "createInvoice")
-            this._addRowForCreateInvoice.open();
+            //API CALL
+            try {
+                this.getView().setBusyIndicatorDelay(0)
+                this.getView().setBusy(true)
+                const { CompanyCode: Company, SelectedSupplierCode: Supplier } = objSelected
+                const { NumeroDDT: DdtNumber, DataDDT: DdtDate, odaIdDocumento: PurchOrd } = objSelectedFattura
+                var oDate = (DdtDate instanceof Date) ? DdtDate : new Date(DdtDate);
+
+
+                const params = {
+                    Company,
+                    Supplier,
+                    DdtNumber: DdtNumber || '',
+                    DdtDate: DdtDate
+                        ? `${oDate.getFullYear()}${oDate.getMonth()}${oDate.getDate()}`
+                        : '',
+                    PurchOrd: PurchOrd || ''
+                }
+                await this.getLista_movimenti_ordine(params, objSelectedFattura, objSelected)
+                this._addRowForCreateInvoice.open();
+
+            } catch (error) {
+                const messageError = "Errore nel recupero delle informazioni"
+                sap.m.MessageBox.error(messageError)
+            } finally {
+                this.getView().setBusy(false)
+
+            }
+
+        },
+        getLista_movimenti_ordine: async function (params) {
+            const oDataCall = await this._loadMovimenti(params)
+            let aSupplier = [];
+            if (params?.Supplier) {
+                const text = await this._getSupplierName(params.Supplier).catch(() => "");
+                aSupplier = [{ key: params.Supplier, text: text }];
+            }
+
+            const oData = {
+                info: oDataCall,
+                filter: {
+                    Supplier: aSupplier,
+                    Company: params?.Company || '',
+                    PurchOrd: params?.PurchOrd || '',
+                    DdtNumber: params?.DdtNumber || '',
+                    DdtDate: params?.DdtDate || ''
+                }
+            };
+
+            const oModel = this.getView().getModel("assignSAPDocument");
+            if (!oModel) {
+                this.getView().setModel(new sap.ui.model.json.JSONModel(oData), "assignSAPDocument");
+            } else {
+                oModel.setData(oData);
+            }
+            this._syncSupplierToken();
+        },
+
+        _loadMovimenti: async function (params) {
+            const model = this.getOwnerComponent().getModel("mainService");
+            const path = model.createKey("ZEIM_LISTA_MOVIMENTI_ORDINE", params);
+            const oDataCall = await API._getData({ model, entity: `/${path}/Set` });
+            return oDataCall
+        },
+        _syncSupplierToken: function () {
+            const oMI = this.byId("filterSupplier");
+            if (!oMI) { return; }
+            const aSupplier = this.getView().getModel("assignSAPDocument").getProperty("/filter/Supplier") || [];
+            oMI.destroyTokens();
+            aSupplier.forEach(function (s) {
+                oMI.addToken(new sap.m.Token({ key: s.key, text: s.text }));
+            });
+        },
+
+        onSupplierTokenUpdate: function (oEvent) {
+            if (oEvent.getParameter("type") === "removed") {
+                this.getView().getModel("assignSAPDocument").setProperty("/filter/Supplier", []);
+            }
         },
         onChangeSelectionCreateInvoice: function (oEvent) {
             const objSelected = oEvent.getSource().getSelectedItems().map(x => x.getBindingContext("createInvoice").getObject())
