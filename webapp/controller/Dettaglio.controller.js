@@ -4,38 +4,36 @@ sap.ui.define([
     "../model/API",
     'sap/ui/model/Filter',
     "../model/formatter",
-    "../model/mockData"
 
-], function (BaseController, MessageToast, API, Filter, formatter, mockData) {
+], (BaseController, MessageToast, API, Filter, formatter) => {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.Dettaglio", {
         formatter: formatter,
-        onInit: function () {
-            this.oRouter = sap.ui.core.UIComponent.getRouterFor(this);
-
+        onInit() {
             const oVM = new sap.ui.model.json.JSONModel({
                 ui: { mode: "edit" } // default
             });
             this.getView().setModel(oVM, "viewModel");
 
-            this.oRouter.getRoute("Dettaglio").attachPatternMatched(this._onObjectMatchedEdit, this);
-            this.oRouter.getRoute("DettaglioDisplay").attachPatternMatched(this._onObjectMatchedDisplay, this);
-        },
+            this.getOwnerComponent().getRouter().getRoute("DettaglioDisplay")
+                .attachPatternMatched(this._onRouteMatchedDisplayDetail, this);
 
-        _onObjectMatchedEdit: function (oEvent) {
+            this.getOwnerComponent().getRouter().getRoute("Dettaglio")
+                .attachPatternMatched(this._onRouteMatchedEditDetail, this);
+
+        },
+        _onRouteMatchedEditDetail: function (oEvent) {
             this.getView().getModel("viewModel").setProperty("/ui/mode", "edit");
             this.getView().getModel("viewModel").setProperty("/showSupplierInfo", true);
-
             this._handleRoute(oEvent);
-        },
 
-        _onObjectMatchedDisplay: function (oEvent) {
+        },
+        _onRouteMatchedDisplayDetail: function (oEvent) {
             this.getView().getModel("viewModel").setProperty("/ui/mode", "display");
             this.getView().getModel("viewModel").setProperty("/showSupplierInfo", false);
             this._handleRoute(oEvent);
         },
-
         _handleRoute: async function (oEvent) {
             const { invoiceId: sInvoiceId, supplierCode = '' } = oEvent.getParameter("arguments");
             const model = this.getOwnerComponent().getModel("mainService");
@@ -43,78 +41,49 @@ sap.ui.define([
             try {
                 this.getView().setBusyIndicatorDelay(0);
                 this.getView().setBusy(true)
-                var entity = "/zeim_lista_fatture_passive";
-                let filterArray = [
-                    new Filter("Id", "EQ", sInvoiceId),
-                ]
-
                 const data = await API._getData({
-                    model, entity, filterArray
+                    model, entity: '/zeim_lista_fatture_passive', filterArray: [new Filter("Id", "EQ", sInvoiceId)],
                 })
-                const row = data?.results?.[0];
-
+                const headerInfo = data?.results?.[0];
                 if (supplierCode) {
-                    const { PartitaIVAcee = "", CodiceFiscale = "", CompanyCode = "" } = row || {}
+                    const { PartitaIVAcee = "", CodiceFiscale = "", CompanyCode = "" } = headerInfo || {}
                     const entity = `/zeim_get_supplier_codeSet(CompanyCode='${CompanyCode}',PartitaIVA='${PartitaIVAcee}',CodiceFiscale='${CodiceFiscale}',SupplierCode='${supplierCode}')`;
                     supplier = await API._getData({
                         model, entity
                     })
-                    row.SelectedSupplierCode = supplier.SupplierCode;
-                    row.SupplierName = supplier.SupplierName;
-
+                    headerInfo.SelectedSupplierCode = supplier.SupplierCode;
+                    headerInfo.SupplierName = supplier.SupplierName;
                 }
-
-                this.getView().setModel(new sap.ui.model.json.JSONModel({ SelectedInvoice: data?.results?.[0], SupplierInfo: supplier }));
+                const rows = await this._loadDettaglioFattura(sInvoiceId, headerInfo);
+                this.getView().setModel(new sap.ui.model.json.JSONModel({
+                    SelectedInvoice: headerInfo,
+                    SupplierInfo: supplier,
+                    rows
+                }));
                 this.getView().bindElement({ path: "/SelectedInvoice" });
-
-
-                await this._loadDettaglioFattura(sInvoiceId);
-                this._updateTotal();
-            } catch (e) {
+                // this._updateTotal(); //da capire
+            } catch (error) {
+                console.error(error)
             } finally {
                 this.getView().setBusy(false)
             }
-
         },
-
-        _loadDettaglioFattura: function (sFileName) {
+        // rows
+        _loadDettaglioFattura: async function (sFileName, headerInfo) {
+            const oModel = this.getOwnerComponent().getModel("mainService");
             if (!sFileName) {
                 MessageToast.show("FileName fattura mancante");
-                return;
+                return { fattura: {}, rows: [] };
             }
-
-            const oODataModel = this.getOwnerComponent().getModel("mainService");
-
-            const sPath = oODataModel.createKey("/ZEIM_DettaglioFattura", {
+            const entity = oModel.createKey("/ZEIM_DettaglioFattura", {
                 FileName: sFileName
             });
+            const data = await API._getData({ model: oModel, entity })
+            return this._bindFatturaData(JSON?.parse(data?.Data) || {}, headerInfo);
 
-            return new Promise((resolve, reject) => {
-                oODataModel.read(sPath, {
-                    success: (oData) => {
-                        this._bindFatturaData(oData.Data);
-                        resolve(oData);
-                    },
-                    error: (oError) => {
-                        MessageToast.show("Errore nel caricamento del dettaglio fattura");
-                        reject(oError);
-                    }
-                });
-            });
         },
-
-        _bindFatturaData: function (sData) {
-            let oFattura;
-
-            try {
-                oFattura = JSON.parse(sData);
-            } catch (e) {
-                MessageToast.show("Formato fattura non valido");
-                return;
-            }
-
-            // === NORMALIZZAZIONE DETTAGLIO LINEE ===
-            const oBody = oFattura.FatturaElettronicaBody;
+        _bindFatturaData: function (sData, headerInfo = {}) {
+            const oBody = sData.FatturaElettronicaBody;
             const oBeniServizi = oBody?.DatiBeniServizi;
 
             const ddt = !oBody?.DatiGenerali?.DatiDDT ? [] : Array.isArray(oBody?.DatiGenerali?.DatiDDT) ? oBody?.DatiGenerali?.DatiDDT : [oBody?.DatiGenerali?.DatiDDT]
@@ -146,13 +115,19 @@ sap.ui.define([
 
             }
 
-            this._mapOrdineAcquisto(oFattura);
-            const oJsonModel = new sap.ui.model.json.JSONModel(oFattura);
-            this.getView().setModel(oJsonModel, "fattura");
-            console.log('Modello:', oJsonModel);
+            this._mapOrdineAcquisto(sData);
+            const rows = toArray(oBeniServizi?.DettaglioLinee).map(x => ({
+                ...x,
+                // ...this._emptySapFields(),
+                CompanyCode: headerInfo.CompanyCode || '',
+                SupplierCode: headerInfo.SelectedSupplierCode || headerInfo.SupplierCode || '',
+                PurchOrd: x.odaIdDocumento || '',
+                NumeroDDT: x.NumeroDDT || '',
+                DataDDT: x.DataDDT,
+            }));
+            //debugger
+            return rows;
         },
-
-        //gestione oDa come DDT
         _mapOrdineAcquisto: function (oFattura) {
             const oBody = oFattura.FatturaElettronicaBody
             const oBeniServizi = oBody?.DatiBeniServizi
@@ -181,97 +156,27 @@ sap.ui.define([
                     if (oDaInfo.length == 1 && !oDaInfo[0].hasOwnProperty("RiferimentoNumeroLinea")) {
                         x['odaIdDocumento'] = oDaInfo?.[0]?.IdDocumento || ''
                         x['odaDataDoc'] = oDaInfo?.[0]?.Data || ''
-                        // x['odaPosOda']
                     } else {
                         const oDaForLine = oDaInfo.find(y => y.RiferimentoNumeroLinea == x.NumeroLinea)
                         x['odaIdDocumento'] = oDaForLine?.IdDocumento || ''
                         x['odaDataDoc'] = oDaForLine?.Data || ''
-                        // x['odaPosOda']
                     }
                 })
             }
-
         },
-        onValueHelpFornitore: function () {
-            sap.ui.require(["com/zeim/fatturazionepassiva/controller/helpers/ValueHelpHandler"], function (VH) {
-
-                VH.openValueHelp(
-                    this,
-                    "com.zeim.fatturazionepassiva.view.fragments.ValueHelpDialogFilterbarFornitore",
-                    "Fornitore",
-                    "/zeim_search_supplier_data",
-                    {
-                        vhId: "HOME_FORN",
-                        key: "Supplier",
-                        desc: "SupplierName",
-                        keyProp: "Supplier",
-                        filterProps: ["Supplier", "SupplierName", "Country"],
-                        columns: [
-                            { label: "Fornitore", path: "Supplier" },
-                            { label: "Nome Fornitore", path: "SupplierName" },
-                            { label: "Paese", path: "Country" }
-                        ],
-                        targetModelName: "assignSAPDocument",
-                        tokensPath: "/filter/Supplier",
-                        multiInputId: "filterSupplier",
-                    }, false
-                );
-
-            }.bind(this));
-        },
-
-
-        _updateTotal: function () {
-            const oModel = this.getView().getModel();
-            const oInvoice = oModel.getProperty("/SelectedInvoice") || {};
-
-            const aItems = this._getInvoiceLines(oInvoice);
-
-            const fTotale = aItems.length
-                ? aItems.reduce((sum, item) => {
-                    const val = parseFloat((item?.Totale ?? "0").toString().replace(",", ".")) || 0;
-                    return sum + val;
-                }, 0)
-                : (parseFloat((oInvoice?.Totale ?? "0").toString().replace(",", ".")) || 0);
-
-            oModel.setProperty("/SelectedInvoice/totalSum", fTotale);
-        },
-
-        _getInvoiceLines: function (oInvoice) {
-            const v =
-                oInvoice.items ||
-                oInvoice.Items ||
-                oInvoice.DettaglioLinee ||
-                oInvoice.Lines ||
-                oInvoice.Righe;
-
-            if (!v) return [];
-            return Array.isArray(v) ? v : [v];
-        },
-
-        onBackToHome: function () {
-
-            sap.ui.getCore().getEventBus().publish("fatture", "clearSelection");
-
-            const oHistory = sap.ui.core.routing.History.getInstance();
-            const sPreviousHash = oHistory.getPreviousHash();
-
-            if (sPreviousHash !== undefined) {
-                window.history.go(-1);
-            } else {
-                this.oRouter.navTo("RouteHome", {}, true);
-            }
-        },
+        // _emptySapFields: function () {
+        //     return {
+        //          PurchOrd: "", DdtNumber: "", DdtDate: "",
+        //         PurchaseOrder: "", PurchaseOrderItem: "", PurchaseOrderDate: null,
+        //         Material: "", ItemText: "", OrderQuantityUnit: "",
+        //         DocumentQuantity: null, DocumentAmount: null,
+        //         MovDocumentNumber: "", MovDocumentYear: "", MovDocumentItem: "",
+        //         MovPostingDate: null
+        //     };
+        // },
         navToOrdineAcquisto: async function (oEvent) {
-            const objSelected = oEvent.getSource().getBindingContext().getObject()
-            const infoFattura = this.getView().getModel("fattura").getData()
-            const Supplier = infoFattura?.FatturaElettronicaHeader?.CedentePrestatore?.DatiAnagrafici?.IdFiscaleIVA?.IdCodice || ''
-            const CompanyCode = infoFattura?.FatturaElettronicaHeader?.CessionarioCommittente?.DatiAnagrafici?.IdFiscaleIVA?.IdCodice || ''
-            const PO = infoFattura?.FatturaElettronicaBody?.DatiGenerali?.DatiOrdineAcquisto?.IdDocumento || ''
-
-
             const oCrossAppNav = await sap.ushell.Container.getServiceAsync("CrossApplicationNavigation");
-
+            const { odaIdDocumento: PO, CompanyCode, SupplierCode: Supplier } = oEvent.getSource().getBindingContext().getObject()
             const sHash = oCrossAppNav.hrefForExternal({
                 target: {
                     semanticObject: "PurchaseOrder",
@@ -280,7 +185,6 @@ sap.ui.define([
                 params: {
                     Supplier,
                     CompanyCode,
-
                 }
 
             });
@@ -290,9 +194,12 @@ sap.ui.define([
             const sFullUrl = window.location.origin + "/ui" + sHash + "&sap-app-origin-hint=&" + sEntityPath;
             window.open(sFullUrl, "_blank");
         },
+        //open dialog assegna documenti
         onOpenDialogAssignSAPDocument: async function (oEvent) {
-            const objSelectedFattura = oEvent.getSource().getBindingContext("fattura").getObject()
+            const objSelectedFattura = oEvent.getSource().getBindingContext().getObject()
             const objSelected = oEvent.getSource().getBindingContext().getObject()
+            const pathSelected = oEvent.getSource().getBindingContext().getPath()
+            this._sSelectedRowPath = pathSelected;
 
             if (!this._assegnaDocumentiSAP) {
                 this._assegnaDocumentiSAP = await this.loadFragment({
@@ -300,14 +207,13 @@ sap.ui.define([
                 });
                 this.getView().addDependent(this._assegnaDocumentiSAP);
             }
+            //debugger
             //API CALL
             try {
                 this.getView().setBusyIndicatorDelay(0)
                 this.getView().setBusy(true)
-                const { CompanyCode: Company, SelectedSupplierCode: Supplier } = objSelected
-                const { NumeroDDT: DdtNumber, DataDDT: DdtDate, odaIdDocumento: PurchOrd } = objSelectedFattura
+                const { CompanyCode: Company, SupplierCode: Supplier, NumeroDDT: DdtNumber, DataDDT: DdtDate, PurchOrd } = objSelected
                 var oDate = (DdtDate instanceof Date) ? DdtDate : new Date(DdtDate);
-
 
                 const params = {
                     Company,
@@ -331,26 +237,12 @@ sap.ui.define([
 
         },
         onCloseUploadDialog: function () {
-            this._assegnaDocumentiSAP.close();
-        },
-        onCreaFatturaDaSAP: async function (oEvent) {
-            const { Id = '', SelectedSupplierCode = '' } = this.getView().getModel().getProperty("/SelectedInvoice")
-            const oRouter = sap.ui.core.UIComponent.getRouterFor(this);
-            const objNav = { invoiceId: Id }
-            if (SelectedSupplierCode) {
-                Object.assign(objNav, { supplierCode: SelectedSupplierCode })
-            }
-            oRouter.navTo("OrdineAcquistoDettaglio", objNav);
-        },
-        onSaveAssignSapDocument: async function () {
-            const response = await this.openConfirmDialog("Sei sicuro di voler salvare?")
-            if (response == 'OK') {
-                //TODO
-                this.onCloseUploadDialog()
-                sap.m.MessageToast.show("Salvataggio avvenuto con successo")
+            if (this._assegnaDocumentiSAP) {
+                this._assegnaDocumentiSAP.close();
+                this._assegnaDocumentiSAP.destroy();
+                this._assegnaDocumentiSAP = null;
             }
         },
-
         getLista_movimenti_ordine: async function (params) {
             const oDataCall = await this._loadMovimenti(params)
             let aSupplier = [];
@@ -369,7 +261,6 @@ sap.ui.define([
                     DdtDate: params?.DdtDate || ''
                 }
             };
-
             const oModel = this.getView().getModel("assignSAPDocument");
             if (!oModel) {
                 this.getView().setModel(new sap.ui.model.json.JSONModel(oData), "assignSAPDocument");
@@ -400,6 +291,7 @@ sap.ui.define([
                 this.getView().getModel("assignSAPDocument").setProperty("/filter/Supplier", []);
             }
         },
+        //filterbar
         onFilterBarSearch: async function () {
             try {
                 this._assegnaDocumentiSAP.setBusyIndicatorDelay(0)
@@ -429,6 +321,63 @@ sap.ui.define([
                 DdtNumber: '',
                 DdtDate: ''
             })
-        }
+        },
+        //valuehelp dialog
+        onValueHelpFornitore: function () {
+            sap.ui.require(["com/zeim/fatturazionepassiva/controller/helpers/ValueHelpHandler"], function (VH) {
+
+                VH.openValueHelp(
+                    this,
+                    "com.zeim.fatturazionepassiva.view.fragments.ValueHelpDialogFilterbarFornitore",
+                    "Fornitore",
+                    "/zeim_search_supplier_data",
+                    {
+                        vhId: "HOME_FORN",
+                        key: "Supplier",
+                        desc: "SupplierName",
+                        keyProp: "Supplier",
+                        filterProps: ["Supplier", "SupplierName", "Country"],
+                        columns: [
+                            { label: "Fornitore", path: "Supplier" },
+                            { label: "Nome Fornitore", path: "SupplierName" },
+                            { label: "Paese", path: "Country" }
+                        ],
+                        targetModelName: "assignSAPDocument",
+                        tokensPath: "/filter/Supplier",
+                        multiInputId: "filterSupplier",
+                    }, false
+                );
+
+            }.bind(this));
+        },
+        onSaveAssignSapDocument: async function (oEvent) {
+            const table = oEvent.getSource().getParent().findAggregatedObjects(true, function (oControl) {
+                return oControl.isA("sap.m.Table");
+            })[0];
+            let itemSelected = table && table.getSelectedItem(),
+                objItemSeleced = itemSelected && itemSelected.getBindingContext("assignSAPDocument").getObject()
+
+            const response = await this.openConfirmDialog("Sei sicuro di voler salvare?")
+            if (response == 'OK') {
+                //TODO
+                const path = this._sSelectedRowPath
+                const old = this.getView().getModel().getProperty(path)
+                const nuovaRow = { ...old, ...objItemSeleced }
+                this.getView().getModel().setProperty(path, nuovaRow)
+                this.onCloseUploadDialog()
+                this.getView().getModel().updateBindings()
+                sap.m.MessageToast.show("Salvataggio avvenuto con successo")
+            }
+        },
+        //nav to create fattura sap
+        onCreaFatturaDaSAP: async function (oEvent) {
+            const { Id = '', SelectedSupplierCode = '' } = this.getView().getModel().getProperty("/SelectedInvoice")
+            const oRouter = sap.ui.core.UIComponent.getRouterFor(this);
+            const objNav = { invoiceId: Id }
+            if (SelectedSupplierCode) {
+                Object.assign(objNav, { supplierCode: SelectedSupplierCode })
+            }
+            oRouter.navTo("OrdineAcquistoDettaglio", objNav);
+        },
     });
 });
