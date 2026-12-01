@@ -2337,12 +2337,14 @@ sap.ui.define([
                 oData.lastSelectedKey = "";
                 this._setVariantData(oData);
                 this._resetToStandardTableLayout();
+                this._updateRowHeight();
                 return;
             }
 
             oData.lastSelectedKey = sKey;
             this._setVariantData(oData);
             this._applyTableLayout(oVariant.layout, this.byId("idTreeTable"));
+            this._updateRowHeight();
         },
 
         onVariantManage: function (oEvent) {
