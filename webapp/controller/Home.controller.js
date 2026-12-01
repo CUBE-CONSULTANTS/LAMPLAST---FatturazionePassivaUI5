@@ -9,9 +9,10 @@ sap.ui.define([
     "sap/m/Button",
     "sap/m/VBox",
     "sap/m/VariantItem",
-    "../model/formatter"
+    "../model/formatter",
+    "sap/m/p13n/Engine",
 
-], (BaseController, JSONModel, Fragment, MessageBox, MessageToast, CodeEditor, Dialog, Button, VBox, VariantItem, formatter) => {
+], (BaseController, JSONModel, Fragment, MessageBox, MessageToast, CodeEditor, Dialog, Button, VBox, VariantItem, formatter, Engine) => {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.Home", {
@@ -35,7 +36,8 @@ sap.ui.define([
                     canArchivia: false,
                     canSblocca: false,
                     canStorno: false,
-                    enableAssignCompany: false
+                    enableAssignCompany: false,
+                    rowContentHeight: 64
                 }
 
             });
@@ -75,8 +77,25 @@ sap.ui.define([
 
             this._initVariantManagement();
             this._applyInitialVariant();
+            Engine.getInstance().attachStateChange((oEvt) => {
+                if (oEvt.getParameter("control") === this.byId("idTreeTable")) {
+                    this._updateRowHeight();
+                }
+            });
+            this._updateRowHeight();
         },
+        _updateRowHeight: function () {
+            const oTable = this.byId("idTreeTable");
+            if (!oTable) return;
 
+            const oCol = oTable.getColumns().find(
+                (c) => c.data("p13nKey") === "TypeFatt_col"
+            );
+            const bVisible = !!(oCol && oCol.getVisible());
+
+            this.getView().getModel("viewModel")
+                .setProperty("/ui/rowContentHeight", bVisible ? 64 : 32);
+        },
 
 
         _onClearSelection: function () {

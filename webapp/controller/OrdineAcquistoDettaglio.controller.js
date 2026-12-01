@@ -4,10 +4,9 @@ sap.ui.define([
     "../model/API",
     "sap/ui/model/Filter",
     "../model/formatter",
-    "../model/mockData",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/routing/History"
-], function (BaseController, MessageToast, API, Filter, formatter, mockData, JSONModel, History) {
+], function (BaseController, MessageToast, API, Filter, formatter, JSONModel, History) {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.OrdineAcquistoDettaglio", {
@@ -87,6 +86,7 @@ sap.ui.define([
                     PurchOrd: PurchOrd || ''
                 }
                 await this.getLista_movimenti_ordine(params, objSelectedFattura, objSelected)
+
                 this._addRowForCreateInvoice.open();
 
             } catch (error) {
@@ -181,15 +181,57 @@ sap.ui.define([
             }
 
         },
-        onAddRow: function () {
-            const objSelected = this.getView().getModel("createInvoice").getProperty("/objSelected")
-            this.getView().getModel().setProperty("/row", this.getView().getModel().getProperty("/row").concat(objSelected))
-            this.getView().getModel().updateBindings()
+        //save dialog
+        onSaveAssignSapDocument: async function (oEvent) {
+            const table = oEvent.getSource().getParent().findAggregatedObjects(true, function (oControl) {
+                return oControl.isA("sap.m.Table");
+            })[0];
+            let itemsSelected = table && table.getSelectedItems(),
+                objectSelected = itemsSelected.map(x => x.getBindingContext("assignSAPDocument").getObject())
+
+            const response = await this.openConfirmDialog("Sei sicuro di voler salvare?")
+            if (response == 'OK') {
+                this.getView().getModel().setProperty("/row", this.getView().getModel().getProperty("/row").concat(objectSelected))
+                this.getView().getModel().updateBindings()
+            }
             this.onCloseUploadDialog()
         },
+
         onCloseUploadDialog: function () {
-            this._addRowForCreateInvoice.close();
+            if (this._addRowForCreateInvoice) {
+                this._addRowForCreateInvoice.close();
+                this._addRowForCreateInvoice.destroy();
+                this._addRowForCreateInvoice = null;
+            }
         },
+        //filterbar
+        onFilterBarSearch: async function () {
+            try {
+                this._addRowForCreateInvoice.setBusyIndicatorDelay(0)
+                this._addRowForCreateInvoice.setBusy(true)
+
+                const oModel = this.getView().getModel("assignSAPDocument");
+                const filter = oModel.getProperty("/filter");
+
+                const multiInputSupplier = this.byId("filterSupplier");
+                const aTokens = multiInputSupplier ? multiInputSupplier.getTokens() : [];
+                const sSupplier = aTokens.length ? aTokens[0].getKey() : '';
+
+                let param = { ...filter, Supplier: sSupplier };
+                if (!!param?.DdtDate) {
+                    var oDate = (param?.DdtDate instanceof Date) ? param?.DdtDate : new Date(param?.DdtDate);
+                    param['DdtDate'] = `${oDate.getFullYear()}${oDate.getMonth()}${oDate.getDate()}` || ''
+                }
+                await this.getLista_movimenti_ordine(param);
+            } catch (err) {
+                const messageError = "Errore nel recupero delle informazioni"
+                sap.m.MessageBox.error(messageError)
+            } finally {
+                this._addRowForCreateInvoice.setBusy(false)
+            }
+        },
+
+        //value help
         onValueHelpFornitore: function () {
             sap.ui.require(["com/zeim/fatturazionepassiva/controller/helpers/ValueHelpHandler"], function (VH) {
 

@@ -113,7 +113,8 @@
                 </IconTabBar>
                 <table:Table id="idTreeTable" rows="{fattureModel>/results}" selectionMode="MultiToggle" enableColumnReordering="true" fixedColumnCount="1" rowActionCount="1" rowSelectionChange="onRowSelectionChange" class="sapUiNoMargin" sap.ui.fl:flexibility="sap/m/flexibility/EngineFlex">
                     <table:rowMode>
-                        <rowmodes:Auto rowContentHeight="64"/>
+                        <rowmodes:Fixed rowCount="{= Math.max(${fattureModel>/results}.length, 1) }" rowContentHeight="{viewModel>/ui/rowContentHeight}" />
+                        <!-- <rowmodes:Auto rowContentHeight="64"/> -->
                     </table:rowMode>
                     <table:extension>
                         <OverflowToolbar>
@@ -135,7 +136,7 @@
                         </table:RowAction>
                     </table:rowActionTemplate>
                     <table:dependents>
-                        <columnmenu:Menu id="menu" showTableSettingsButton="false" tableSettingsPressed=".openPersoDialog" >
+                        <columnmenu:Menu id="menu" showTableSettingsButton="false" tableSettingsPressed=".openPersoDialog">
                         </columnmenu:Menu>
                     </table:dependents>
                     <table:rowSettingsTemplate>

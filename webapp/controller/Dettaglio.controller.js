@@ -68,6 +68,34 @@ sap.ui.define([
                 this.getView().setBusy(false)
             }
         },
+        _updateTotal: function () {
+            const oModel = this.getView().getModel();
+            const oInvoice = oModel.getProperty("/SelectedInvoice") || {};
+
+            const aItems = this._getInvoiceLines(oInvoice);
+
+            const fTotale = aItems.length
+                ? aItems.reduce((sum, item) => {
+                    const val = parseFloat((item?.Totale ?? "0").toString().replace(",", ".")) || 0;
+                    return sum + val;
+                }, 0)
+                : (parseFloat((oInvoice?.Totale ?? "0").toString().replace(",", ".")) || 0);
+
+            oModel.setProperty("/SelectedInvoice/totalSum", fTotale);
+        },
+
+        _getInvoiceLines: function (oInvoice) {
+            const v =
+                oInvoice.items ||
+                oInvoice.Items ||
+                oInvoice.DettaglioLinee ||
+                oInvoice.Lines ||
+                oInvoice.Righe;
+
+            if (!v) return [];
+            return Array.isArray(v) ? v : [v];
+        },
+
         // rows
         _loadDettaglioFattura: async function (sFileName, headerInfo) {
             const oModel = this.getOwnerComponent().getModel("mainService");
@@ -125,7 +153,6 @@ sap.ui.define([
                 NumeroDDT: x.NumeroDDT || '',
                 DataDDT: x.DataDDT,
             }));
-            //debugger
             return rows;
         },
         _mapOrdineAcquisto: function (oFattura) {
@@ -164,16 +191,7 @@ sap.ui.define([
                 })
             }
         },
-        // _emptySapFields: function () {
-        //     return {
-        //          PurchOrd: "", DdtNumber: "", DdtDate: "",
-        //         PurchaseOrder: "", PurchaseOrderItem: "", PurchaseOrderDate: null,
-        //         Material: "", ItemText: "", OrderQuantityUnit: "",
-        //         DocumentQuantity: null, DocumentAmount: null,
-        //         MovDocumentNumber: "", MovDocumentYear: "", MovDocumentItem: "",
-        //         MovPostingDate: null
-        //     };
-        // },
+
         navToOrdineAcquisto: async function (oEvent) {
             const oCrossAppNav = await sap.ushell.Container.getServiceAsync("CrossApplicationNavigation");
             const { odaIdDocumento: PO, CompanyCode, SupplierCode: Supplier } = oEvent.getSource().getBindingContext().getObject()
@@ -207,8 +225,6 @@ sap.ui.define([
                 });
                 this.getView().addDependent(this._assegnaDocumentiSAP);
             }
-            //debugger
-            //API CALL
             try {
                 this.getView().setBusyIndicatorDelay(0)
                 this.getView().setBusy(true)
@@ -379,5 +395,9 @@ sap.ui.define([
             }
             oRouter.navTo("OrdineAcquistoDettaglio", objNav);
         },
+        //create invoice by xml
+        onCreaByXML: function (oEvent) {
+            debugger
+        }
     });
 });

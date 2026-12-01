@@ -150,254 +150,253 @@
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection>
                         <uxap:blocks>
-                            <m:ScrollContainer horizontal="true" vertical="false" width="100%" focusable="true">
-                                <table:Table rows="{/rows}" selectionMode="None" enableColumnReordering="false" width="100%">
-                                    <table:rowMode>
-                                        <!-- <rowmodes:Fixed xmlns:rowmodes="sap.ui.table.rowmodes" rowCount="10" /> -->
-                                        <rowmodes:Auto rowContentHeight="64" minRowCount="10"/>
-                                    </table:rowMode>
-                                    <table:columns>
+                            <!-- <m:ScrollContainer horizontal="true" vertical="false" width="100%" focusable="true"> -->
+                            <table:Table rows="{/rows}" selectionMode="None"  enableColumnReordering="false" width="100%">
+                                <table:rowMode>
+                                    <rowmodes:Fixed rowCount="{= Math.max(${/row}.length, 1) }" rowContentHeight="64" />
+                                </table:rowMode>
+                                <table:columns>
 
-                                        <table:Column width="6rem">
-                                            <table:label>
-                                                <m:Label text="Posizione" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{NumeroLinea}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="6rem">
+                                        <table:label>
+                                            <m:Label text="Posizione" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{NumeroLinea}" wrapping="false" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="6rem">
-                                            <table:label>
-                                                <m:Label text="M.For/CACC" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{matFornCcac}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="6rem">
+                                        <table:label>
+                                            <m:Label text="M.For/CACC" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{matFornCcac}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
-                                            <table:label>
-                                                <m:Label text="Codice Materiale SAP" wrapping="true" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:VBox renderType="Bare">
-                                                    <m:Input value="{Material}" valueState="{= ${Material} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
-                                                    <!-- <m:Text text="{materialCode}" /> -->
-                                                </m:VBox>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                        <table:label>
+                                            <m:Label text="Codice Materiale SAP" wrapping="true" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:VBox renderType="Bare">
+                                                <m:Input value="{Material}" valueState="{= ${Material} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
+                                                <!-- <m:Text text="{materialCode}" /> -->
+                                            </m:VBox>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="20rem">
-                                            <table:label>
-                                                <m:Label text="Testo riga fattura" wrapping="true" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{Descrizione}" wrapping="true" wrappingType="Hyphenated"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="20rem">
+                                        <table:label>
+                                            <m:Label text="Testo riga fattura" wrapping="true" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{Descrizione}" wrapping="true" wrappingType="Hyphenated"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="8rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
-                                            <table:label>
-                                                <m:Label text="Unità di misura" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:VBox renderType="Bare">
-                                                    <m:Input value="{OrderQuantityUnit}" valueState="{= ${OrderQuantityUnit} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
-                                                </m:VBox>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                        <table:label>
+                                            <m:Label text="Unità di misura" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:VBox renderType="Bare">
+                                                <m:Input value="{OrderQuantityUnit}" valueState="{= ${OrderQuantityUnit} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
+                                            </m:VBox>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="6rem">
-                                            <table:label>
-                                                <m:Label text="Quantità" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{Quantita}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="6rem">
+                                        <table:label>
+                                            <m:Label text="Quantità" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{Quantita}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="6rem">
-                                            <table:label>
-                                                <m:Label text="Prezzo Unitario" wrapping="true"/>
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{PrezzoUnitario}" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="6rem">
+                                        <table:label>
+                                            <m:Label text="Prezzo Unitario" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{PrezzoUnitario}" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}" wrapping="false" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="Prezzo Totale" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{PrezzoTotale}" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="Prezzo Totale" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{PrezzoTotale}" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}" wrapping="false" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="5rem">
-                                            <table:label>
-                                                <m:Label text="Cod. IVA (%)" wrapping="true"/>
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{AliquotaIVA}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="5rem">
+                                        <table:label>
+                                            <m:Label text="Cod. IVA (%)" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{AliquotaIVA}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="6rem" hAlign="Center" visible="{= ${viewModel>/ui/mode} === 'edit'}">
-                                            <table:label>
-                                                <m:Label text="Assegna documenti SAP" wrapping="true" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Button icon="sap-icon://action" tooltip="Assegna documenti SAP" press="onOpenDialogAssignSAPDocument" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" enabled="{= ${viewModel>/ui/mode} === 'edit' }" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="6rem" hAlign="Center" visible="{= ${viewModel>/ui/mode} === 'edit'}">
+                                        <table:label>
+                                            <m:Label text="Assegna documenti SAP" wrapping="true" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Button icon="sap-icon://action" tooltip="Assegna documenti SAP" press="onOpenDialogAssignSAPDocument" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" enabled="{= ${viewModel>/ui/mode} === 'edit' }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="Doc. Acquisto" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Link text="{odaIdDocumento}" tooltip="{odaIdDocumento}" press="navToOrdineAcquisto" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="Data Doc." />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{path:'odaDataDoc', formatter:'.formatter.formatDate'}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
-                                        <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
-                                            <table:label>
-                                                <m:Label text="OdA SAP" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:VBox renderType="Bare">
-                                                    <!-- Cambiare il -->
-                                                    <m:Input value="{PurchaseOrder}" valueState="{= ${PurchaseOrder} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
-                                                    <!-- <m:Text text="{OdaSap}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
-                                                </m:VBox>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="Doc. Acquisto" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Link text="{odaIdDocumento}" tooltip="{odaIdDocumento}" press="navToOrdineAcquisto" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="Data Doc." />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{path:'odaDataDoc', formatter:'.formatter.formatDate'}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
+                                    <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                        <table:label>
+                                            <m:Label text="OdA SAP" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:VBox renderType="Bare">
+                                                <!-- Cambiare il -->
+                                                <m:Input value="{PurchaseOrder}" valueState="{= ${PurchaseOrder} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
+                                                <!-- <m:Text text="{OdaSap}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
+                                            </m:VBox>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
-                                            <table:label>
-                                                <m:Label text="Posizione Oda" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:VBox renderType="Bare">
-                                                    <m:Input value="{PurchaseOrderItem}" valueState="{= ${PurchaseOrderItem} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
-                                                    <!-- <m:Text text="{odaPosOda}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
-                                                </m:VBox>
-                                            </table:template>
-                                        </table:Column>
-
+                                    <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                        <table:label>
+                                            <m:Label text="Posizione Oda" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:VBox renderType="Bare">
+                                                <m:Input value="{PurchaseOrderItem}" valueState="{= ${PurchaseOrderItem} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
+                                                <!-- <m:Text text="{odaPosOda}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
+                                            </m:VBox>
+                                        </table:template>
+                                    </table:Column>
 
 
 
-                                        <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
-                                            <table:label>
-                                                <m:Label text="Doc. Mat./SES" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:VBox renderType="Bare">
-                                                    <m:Input value="{MovDocumentNumber}" valueState="{= ${MovDocumentNumber} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
-                                                    <!-- <m:Text text="{docMat}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
-                                                </m:VBox>
-                                            </table:template>
-                                        </table:Column>
 
-                                        <table:Column width="5rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
-                                            <table:label>
-                                                <m:Label text="Posizione" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:VBox renderType="Bare">
-                                                    <m:Input value="{MovDocumentItem}" valueState="{= ${MovDocumentItem} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
-                                                    <!-- <m:Text text="{posDocMat}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
-                                                </m:VBox>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                        <table:label>
+                                            <m:Label text="Doc. Mat./SES" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:VBox renderType="Bare">
+                                                <m:Input value="{MovDocumentNumber}" valueState="{= ${MovDocumentNumber} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
+                                                <!-- <m:Text text="{docMat}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
+                                            </m:VBox>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
-                                            <table:label>
-                                                <m:Label text="Es.doc.mat" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:VBox renderType="Bare">
-                                                    <m:Input value="{MovDocumentYear}" valueState="{= ${MovDocumentYear} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
-                                                </m:VBox>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="5rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                        <table:label>
+                                            <m:Label text="Posizione" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:VBox renderType="Bare">
+                                                <m:Input value="{MovDocumentItem}" valueState="{= ${MovDocumentItem} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
+                                                <!-- <m:Text text="{posDocMat}" visible="{= ${viewModel>/ui/mode} !== 'edit' }" /> -->
+                                            </m:VBox>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="4rem">
-                                            <table:label>
-                                                <m:Label text="CUP" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{cup}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                        <table:label>
+                                            <m:Label text="Es.doc.mat" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:VBox renderType="Bare">
+                                                <m:Input value="{MovDocumentYear}" valueState="{= ${MovDocumentYear} ? 'Success' : 'Error' }" visible="{= ${viewModel>/ui/mode} === 'edit' &amp;&amp; (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0 }" width="100%" />
+                                            </m:VBox>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="4rem">
-                                            <table:label>
-                                                <m:Label text="CIG" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{cig}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="4rem">
+                                        <table:label>
+                                            <m:Label text="CUP" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{cup}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="6rem">
-                                            <table:label>
-                                                <m:Label text="Commessa" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{commessa}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="4rem">
+                                        <table:label>
+                                            <m:Label text="CIG" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{cig}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="Bolla consegna" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{NumeroDDT}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="6rem">
+                                        <table:label>
+                                            <m:Label text="Commessa" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{commessa}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="Data bolla consegna" wrapping="true"/>
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{path:'DataDDT',formatter:'.formatter.formatDate'}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="Bolla consegna" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{NumeroDDT}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="Data di registrazione" wrapping="true"/>
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="-" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="Data bolla consegna" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{path:'DataDDT',formatter:'.formatter.formatDate'}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="N. Doc" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="-" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="Data di registrazione" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="-" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
 
-                                    </table:columns>
-                                </table:Table>
-                            </m:ScrollContainer>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="N. Doc" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="-" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
+                                        </table:template>
+                                    </table:Column>
+
+                                </table:columns>
+                            </table:Table>
+                            <!-- </m:ScrollContainer> -->
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
                 </uxap:subSections>
@@ -407,7 +406,7 @@
             <m:OverflowToolbar>
                 <m:ToolbarSpacer />
 
-                <m:Button text="Crea fattura da dati xml" tooltip="Crea fattura da dati xml" icon="sap-icon://attachment-html" type="Emphasized" press=".onPreAcquisireFile" visible="{= ${viewModel>/ui/mode} === 'edit' }" />
+                <m:Button text="Crea fattura da dati xml" tooltip="Crea fattura da dati xml" icon="sap-icon://attachment-html" type="Emphasized" press=".onCreaByXML" visible="{= ${viewModel>/ui/mode} === 'edit' }" />
                 <m:Button text="Crea fattura da dati SAP" tooltip="Crea fattura da dati SAP" icon="sap-icon://download" type="Emphasized" press=".onCreaFatturaDaSAP" visible="{= ${viewModel>/ui/mode} === 'edit' }" />
 
                 <!-- <m:Button icon="sap-icon://decline" text="Annulla / Esci" press="onBackToHome" /> -->

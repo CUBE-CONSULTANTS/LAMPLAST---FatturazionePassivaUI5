@@ -149,153 +149,190 @@
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection>
                         <uxap:blocks>
-                            <m:ScrollContainer horizontal="true" vertical="false" width="100%" focusable="true">
-                                <table:Table id="rowTable" rows="{
+                            <!-- <m:ScrollContainer width="100%" height="100%" vertical="false" horizontal="true"> -->
+                            <table:Table id="rowTable" rows="{
                                             path: '/row',
                                             sorter:{ path: 'positionsCount'}
                                     }" selectionMode="MultiToggle" enableColumnReordering="false" width="100%">
-                                    <table:extension>
-                                        <m:OverflowToolbar>
-                                            <m:ToolbarSpacer />
-                                            <m:Button icon="sap-icon://delete" tooltip="Elimina" text="Elimina" type="Reject" press=".onDeleteRowDetail" />
-                                            <m:Button icon="sap-icon://add" tooltip="Aggiungi" text="Aggiungi" type="Emphasized" press=".onOpenDialogForAdd" />
-                                        </m:OverflowToolbar>
-                                    </table:extension>
-                                    <table:rowMode>
-                                        <rowmodes:Auto rowContentHeight="48" minRowCount="5"/>
-                                    </table:rowMode>
-                                    <table:columns>
+                                <table:extension>
+                                    <m:OverflowToolbar>
+                                        <m:ToolbarSpacer />
+                                        <m:Button icon="sap-icon://delete" tooltip="Elimina" text="Elimina" type="Reject" press=".onDeleteRowDetail" />
+                                        <m:Button icon="sap-icon://add" tooltip="Aggiungi" text="Aggiungi" type="Emphasized" press=".onOpenDialogForAdd" />
+                                    </m:OverflowToolbar>
+                                </table:extension>
+                                <table:rowMode>
+                                    <rowmodes:Fixed rowCount="{= Math.max(${/row}.length, 1) }" rowContentHeight="48" />
+                                </table:rowMode>
+                                <table:columns>
 
-                                        <table:Column width="5rem">
-                                            <table:label>
-                                                <m:Label text="Posizione" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{positionsCount}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="5rem">
+                                        <table:label>
+                                            <m:Label text="Posizione" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{PurchaseOrderItem}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="8rem">
-                                            <table:label>
-                                                <m:Label text="Codice materiale" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{material}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem">
+                                        <table:label>
+                                            <m:Label text="Ordine d'acquisto" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{PurchaseOrder}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="20rem">
-                                            <table:label>
-                                                <m:Label text="Descrizione materiale" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{description}" wrapping="true" wrappingType="Hyphenated"/>
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="6rem">
+                                        <table:label>
+                                            <m:Label text="Data ordine" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{
+                                                    path: 'PurchaseOrderDate',
+                                                    formatter:'.formatter.formatDate'
+                                                }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="5rem">
-                                            <table:label>
-                                                <m:Label text="UM" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{unit}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="5rem">
+                                        <table:label>
+                                            <m:Label text="Materiale" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{Material}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="8rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Qtà ordinata" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{path: 'qtyOrdered', type: 'sap.ui.model.type.Float', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Testo breve" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{ItemText}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="8rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Qtà ricevuta (EM)" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{path: 'qtyReceived', type: 'sap.ui.model.type.Float', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Documento materiale" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{MovDocumentNumber}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="8rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Qtà già fatturata" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{path: 'qtyInvoiced', type: 'sap.ui.model.type.Float', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Anno doc. materiale" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{MovDocumentYear}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="8rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Qtà residua" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:ObjectNumber number="{path: 'qtyOpen', type: 'sap.ui.model.type.Float', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" emphasized="true" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Pos. doc. materiale" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{MovDocumentItem}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Prezzo unitario" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{path: 'unitPrice', type: 'sap.ui.model.type.Float', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Data documento unitario" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{
+                                                        path: 'MovDocumentDate',
+                                                        formatter:'.formatter.formatDate'
+                                                    }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="8rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Importo residuo" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{path: 'amountOpen', type: 'sap.ui.model.type.Float', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Data registrazione residuo" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{
+                                            path: 'MovPostingDate',
+                                            formatter:'.formatter.formatDate'
+                                        }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="5rem">
-                                            <table:label>
-                                                <m:Label text="Cod. IVA" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{taxCode}" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="8rem">
+                                        <table:label>
+                                            <m:Label text="Riferimento DDT" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{ReferenceID}" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <!-- CONFRONTO CON LA FATTURA XML -->
-                                        <table:Column width="7rem">
-                                            <table:label>
-                                                <m:Label text="Pos. fattura XML" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{= ${matchedXmlPosition} ? ${matchedXmlPosition} : '-' }" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem">
+                                        <table:label>
+                                            <m:Label text="Dare/Avere" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{= ${DebitCreditCode} === 'S' ? 'Dare' : ${DebitCreditCode} === 'H' ? 'Avere' : ${DebitCreditCode} }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Prezzo XML" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:Text text="{= ${prezzoXml} === null || ${prezzoXml} === undefined ? '-' : ${prezzoXml} }" wrapping="false" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Quantità" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{
+                                                    path: 'DocumentQuantity'                                                }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                        <table:Column width="7rem" hAlign="End">
-                                            <table:label>
-                                                <m:Label text="Delta prezzo" />
-                                            </table:label>
-                                            <table:template>
-                                                <m:ObjectStatus text="{= ${deltaPrezzo} === null || ${deltaPrezzo} === undefined ? '-' : ${deltaPrezzo} }" state="{= ${deltaPrezzo} ? 'Error' : 'None' }" />
-                                            </table:template>
-                                        </table:Column>
+                                    <table:Column width="7rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="UM" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{OrderQuantityUnit}" />
+                                        </table:template>
+                                    </table:Column>
+                                    <table:Column width="7rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Importo" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{
+                                                        parts: [
+                                                            { path: 'DocumentAmount' },
+                                                            { path: 'OrderCurrency' }
+                                                        ],
+                                                        type: 'sap.ui.model.type.Currency'
+                                                    }" />
+                                        </table:template>
+                                    </table:Column>
+                                    <table:Column width="7rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Importo valuta società" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{
+                                                        parts: [
+                                                            { path: 'CompanyDocAmount' },
+                                                            { path: 'CompanyCurrency' }
+                                                        ],
+                                                        type: 'sap.ui.model.type.Currency'
+                                                    }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                    </table:columns>
-                                </table:Table>
-                            </m:ScrollContainer>
+                                </table:columns>
+                            </table:Table>
+                            <!-- </m:ScrollContainer> -->
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
                 </uxap:subSections>
@@ -305,8 +342,7 @@
         <uxap:footer>
             <m:OverflowToolbar>
                 <m:ToolbarSpacer />
-                <m:Button text="Salva" tooltip="Salva" icon="sap-icon://save" type="Emphasized" press=".onSelezionaOrdine" enabled="{ordine>/selectable}" />
-                <!-- <m:Button text="Indietro" tooltip="Indietro" icon="sap-icon://nav-back" press=".onNavBack" /> -->
+                <m:Button text="Crea" tooltip="Crea" icon="sap-icon://save" type="Emphasized" press=".onSelezionaOrdine" enabled="{ordine>/selectable}" />
             </m:OverflowToolbar>
         </uxap:footer>
     </uxap:ObjectPageLayout>
