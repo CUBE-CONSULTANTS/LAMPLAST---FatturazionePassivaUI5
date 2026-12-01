@@ -420,7 +420,15 @@ sap.ui.define([
             } finally {
                 this._assegnaDocumentiSAP.setBusy(false)
             }
-
         },
+        onFilterBarClear: function () {
+            this.getView().getModel("assignSAPDocument").setProperty("/filter", {
+                Supplier: '',
+                Company: '',
+                PurchOrd: '',
+                DdtNumber: '',
+                DdtDate: ''
+            })
+        }
     });
 });

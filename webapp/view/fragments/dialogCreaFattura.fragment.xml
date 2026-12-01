@@ -19,7 +19,7 @@
                         </fb:FilterGroupItem>
                         <fb:FilterGroupItem name="Supplier" label="Fornitore" groupName="General" visibleInFilterBar="true">
                             <fb:control>
-                                <MultiInput id="filterSupplier" width="300px" showValueHelp="true" maxTokens="1" valueHelpRequest=".onValueHelpFornitore" tokens="{assignSAPDocument>/filter/Supplier}">
+                                <MultiInput id="SupplierFilter" width="300px" showValueHelp="true" maxTokens="1" valueHelpRequest=".onValueHelpFornitore" tokens="{assignSAPDocument>/filter/Supplier}">
                                     <tokens>
                                         <Token key="{assignSAPDocument>key}" text="{assignSAPDocument>text}" />
                                     </tokens>

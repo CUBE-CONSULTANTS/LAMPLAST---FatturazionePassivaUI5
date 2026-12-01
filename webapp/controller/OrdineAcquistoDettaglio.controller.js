@@ -133,7 +133,7 @@ sap.ui.define([
             return oDataCall
         },
         _syncSupplierToken: function () {
-            const oMI = this.byId("filterSupplier");
+            const oMI = this.byId("SupplierFilter");
             if (!oMI) { return; }
             const aSupplier = this.getView().getModel("assignSAPDocument").getProperty("/filter/Supplier") || [];
             oMI.destroyTokens();
@@ -189,7 +189,35 @@ sap.ui.define([
         },
         onCloseUploadDialog: function () {
             this._addRowForCreateInvoice.close();
-        }
+        },
+        onValueHelpFornitore: function () {
+            sap.ui.require(["com/zeim/fatturazionepassiva/controller/helpers/ValueHelpHandler"], function (VH) {
+
+                VH.openValueHelp(
+                    this,
+                    "com.zeim.fatturazionepassiva.view.fragments.ValueHelpDialogFilterbarFornitore",
+                    "Fornitore",
+                    "/zeim_search_supplier_data",
+                    {
+                        vhId: "HOME_FORN",
+                        key: "Supplier",
+                        desc: "SupplierName",
+                        keyProp: "Supplier",
+                        filterProps: ["Supplier", "SupplierName", "Country"],
+                        columns: [
+                            { label: "Fornitore", path: "Supplier" },
+                            { label: "Nome Fornitore", path: "SupplierName" },
+                            { label: "Paese", path: "Country" }
+                        ],
+                        targetModelName: "assignSAPDocument",
+                        tokensPath: "/filter/Supplier",
+                        multiInputId: "SupplierFilter",
+                    }, false
+                );
+
+            }.bind(this));
+        },
+
 
     });
 });

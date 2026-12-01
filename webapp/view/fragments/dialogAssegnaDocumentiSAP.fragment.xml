@@ -8,7 +8,6 @@
                 <fb:FilterBar id="fbMovimenti" useToolbar="false" search=".onFilterBarSearch" showGoOnFB="true" showClearOnFB="true" clear=".onFilterBarClear" isRunningInValueHelpDialog="false">
                     <fb:filterGroupItems>
 
-                        <!-- Filtri CLIENT: agiscono sui dati già caricati -->
                         <fb:FilterGroupItem name="Company" label="Società" groupName="General" visibleInFilterBar="true">
                             <fb:control>
                                 <Select width="300px" forceSelection="false" items="{
@@ -45,111 +44,106 @@
 
                     </fb:filterGroupItems>
                 </fb:FilterBar>
-                <ScrollContainer horizontal="true" vertical="false" width="100%">
 
-                    <Table inset="false" width="100%" mode="SingleSelectLeft" growing="true" sticky="ColumnHeaders" growingScrollToLoad="false" items="{ path: 'assignSAPDocument>/info/results' }">
-                        <columns>
-                            <Column width="10rem">
-                                <Text text="Ordine d'acquisto" />
-                            </Column>
-                            <Column width="6rem">
-                                <Text text="Posizione" />
-                            </Column>
-                            <Column width="8rem">
-                                <Text text="Data ordine" />
-                            </Column>
-                            <Column width="10rem">
-                                <Text text="Materiale" />
-                            </Column>
-                            <Column width="15rem">
-                                <Text text="Testo breve" />
-                            </Column>
-                            <Column width="10rem">
-                                <Text text="Documento materiale" />
-                            </Column>
-                            <Column width="8rem">
-                                <Text text="Anno doc. materiale" />
-                            </Column>
-                            <Column width="8rem">
-                                <Text text="Pos. doc. materiale" />
-                            </Column>
-                            <Column width="8rem">
-                                <Text text="Data documento" />
-                            </Column>
-                            <Column width="8rem">
-                                <Text text="Data registrazione" />
-                            </Column>
-                            <Column width="10rem">
-                                <Text text="Riferimento (DDT)" />
-                            </Column>
-                            <Column width="6rem">
-                                <Text text="Dare/Avere" />
-                            </Column>
-                            <Column width="8rem" hAlign="End">
-                                <Text text="Quantità" />
-                            </Column>
-                            <Column width="5rem">
-                                <Text text="UM" />
-                            </Column>
-                            <Column width="10rem" hAlign="End">
-                                <Text text="Importo" />
-                            </Column>
-                            <Column width="12rem" hAlign="End">
-                                <Text text="Importo valuta società" />
-                            </Column>
-                        </columns>
-                        <items>
-                            <ColumnListItem>
-                                <cells>
-                                    <Text text="{assignSAPDocument>PurchaseOrder}" />
-                                    <Text text="{assignSAPDocument>PurchaseOrderItem}" />
-                                    <Text text="{
-                                            path: 'assignSAPDocument>PurchaseOrderDate',
-                                            type: 'sap.ui.model.type.Date',
-                                            formatOptions: { style: 'medium', UTC: true }
-                                        }" />
-                                    <Text text="{assignSAPDocument>Material}" />
-                                    <Text text="{assignSAPDocument>ItemText}" />
-                                    <Text text="{assignSAPDocument>MovDocumentNumber}" />
-                                    <Text text="{assignSAPDocument>MovDocumentYear}" />
-                                    <Text text="{assignSAPDocument>MovDocumentItem}" />
-                                    <Text text="{
-                                            path: 'assignSAPDocument>MovDocumentDate',
-                                            type: 'sap.ui.model.type.Date',
-                                            formatOptions: { style: 'medium', UTC: true }
-                                        }" />
-                                    <Text text="{
-                                            path: 'assignSAPDocument>MovPostingDate',
-                                            type: 'sap.ui.model.type.Date',
-                                            formatOptions: { style: 'medium', UTC: true }
-                                        }" />
-                                    <Text text="{assignSAPDocument>ReferenceID}" />
-                                    <Text text="{= ${assignSAPDocument>DebitCreditCode} === 'S' ? 'Dare' : ${assignSAPDocument>DebitCreditCode} === 'H' ? 'Avere' : ${assignSAPDocument>DebitCreditCode} }" />
-                                    <Text text="{
-                                            path: 'assignSAPDocument>DocumentQuantity',
-                                            type: 'sap.ui.model.type.Float',
-                                            formatOptions: { minFractionDigits: 0, maxFractionDigits: 3 }
-                                        }" />
-                                    <Text text="{assignSAPDocument>OrderQuantityUnit}" />
-                                    <Text text="{
-                                            parts: [
-                                                { path: 'assignSAPDocument>DocumentAmount' },
-                                                { path: 'assignSAPDocument>OrderCurrency' }
-                                            ],
-                                            type: 'sap.ui.model.type.Currency'
-                                        }" />
-                                    <Text text="{
-                                            parts: [
-                                                { path: 'assignSAPDocument>CompanyDocAmount' },
-                                                { path: 'assignSAPDocument>CompanyCurrency' }
-                                            ],
-                                            type: 'sap.ui.model.type.Currency'
-                                        }" />
-                                </cells>
-                            </ColumnListItem>
-                        </items>
-                    </Table>
-                </ScrollContainer>
+                <Table inset="false" width="100%" mode="SingleSelectLeft" growing="true" sticky="ColumnHeaders" growingScrollToLoad="false" popinLayout="GridSmall" contextualWidth="Auto" items="{ path: 'assignSAPDocument>/info/results' }">
+                    <columns>
+                        <Column>
+                            <Text text="Ordine d'acquisto" />
+                        </Column>
+                        <Column minScreenWidth="2500px" demandPopin="true" popinDisplay="Inline">
+                            <Text text="Posizione" />
+                        </Column>
+                        <Column minScreenWidth="2450px" demandPopin="true" popinDisplay="Inline">
+                            <Text text="Data ordine" />
+                        </Column>
+                        <Column>
+                            <Text text="Materiale" />
+                        </Column>
+                        <Column>
+                            <Text text="Testo breve" />
+                        </Column>
+                        <Column>
+                            <Text text="Documento materiale" />
+                        </Column>
+                        <Column minScreenWidth="2600px" demandPopin="true" popinDisplay="Inline">
+                            <Text text="Anno doc. materiale" />
+                        </Column>
+                        <Column minScreenWidth="2600px" demandPopin="true" popinDisplay="Inline">
+                            <Text text="Pos. doc. materiale" />
+                        </Column>
+                        <Column minScreenWidth="2400px" demandPopin="true" popinDisplay="Inline">
+                            <Text text="Data documento" />
+                        </Column>
+                        <Column minScreenWidth="2400px" demandPopin="true" popinDisplay="Inline">
+                            <Text text="Data registrazione" />
+                        </Column>
+                        <Column>
+                            <Text text="Riferimento (DDT)" />
+                        </Column>
+                        <Column width="6rem">
+                            <Text text="Dare/Avere" />
+                        </Column>
+                        <Column width="7rem" hAlign="End">
+                            <Text text="Quantità" />
+                        </Column>
+                        <Column width="4rem">
+                            <Text text="UM" />
+                        </Column>
+                        <Column width="8rem" hAlign="End">
+                            <Text text="Importo" />
+                        </Column>
+                        <Column width="9rem" hAlign="End">
+                            <Text text="Importo valuta società" />
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{assignSAPDocument>PurchaseOrder}" />
+                                <Text text="{assignSAPDocument>PurchaseOrderItem}" />
+                                <Text text="{
+                                        path: 'assignSAPDocument>PurchaseOrderDate',
+                                        formatter:'.formatter.formatDate'
+                                    }" />
+                                <Text text="{assignSAPDocument>Material}" />
+                                <Text text="{assignSAPDocument>ItemText}" />
+                                <Text text="{assignSAPDocument>MovDocumentNumber}" />
+                                <Text text="{assignSAPDocument>MovDocumentYear}" />
+                                <Text text="{assignSAPDocument>MovDocumentItem}" />
+                                <Text text="{
+                                        path: 'assignSAPDocument>MovDocumentDate',
+                                        formatter:'.formatter.formatDate'
+                                    }" />
+                                <Text text="{
+                                        path: 'assignSAPDocument>MovPostingDate',
+                                        formatter:'.formatter.formatDate'
+                                    }" />
+                                <Text text="{assignSAPDocument>ReferenceID}" />
+                                <Text text="{= ${assignSAPDocument>DebitCreditCode} === 'S' ? 'Dare' : ${assignSAPDocument>DebitCreditCode} === 'H' ? 'Avere' : ${assignSAPDocument>DebitCreditCode} }" />
+                                <Text text="{
+                                        path: 'assignSAPDocument>DocumentQuantity',
+                                        type: 'sap.ui.model.type.Float',
+                                        formatOptions: { minFractionDigits: 0, maxFractionDigits: 3 }
+                                    }" />
+                                <Text text="{assignSAPDocument>OrderQuantityUnit}" />
+                                <Text text="{
+                                        parts: [
+                                            { path: 'assignSAPDocument>DocumentAmount' },
+                                            { path: 'assignSAPDocument>OrderCurrency' }
+                                        ],
+                                        type: 'sap.ui.model.type.Currency'
+                                    }" />
+                                <Text text="{
+                                        parts: [
+                                            { path: 'assignSAPDocument>CompanyDocAmount' },
+                                            { path: 'assignSAPDocument>CompanyCurrency' }
+                                        ],
+                                        type: 'sap.ui.model.type.Currency'
+                                    }" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
             </VBox>
         </content>
         <beginButton>
