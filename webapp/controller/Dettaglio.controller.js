@@ -64,6 +64,7 @@ sap.ui.define([
                 // this._updateTotal(); //da capire
             } catch (error) {
                 console.error(error)
+                sap.m.MessageToast.show("Errore nel caricamento della fattura");
             } finally {
                 this.getView().setBusy(false)
             }
