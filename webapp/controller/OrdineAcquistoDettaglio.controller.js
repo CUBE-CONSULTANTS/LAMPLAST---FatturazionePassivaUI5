@@ -26,34 +26,28 @@ sap.ui.define([
             const model = this.getOwnerComponent().getModel("mainService");
             let supplier = {}
             try {
-                sap.ui.core.BusyIndicator.show(0);
-                var entity = "/zeim_lista_fatture_passive";
-                let filterArray = [
-                    new Filter("Id", "EQ", sInvoiceId),
-                ]
-
+                this.getView().setBusyIndicatorDelay(0);
+                this.getView().setBusy(true)
                 const data = await API._getData({
-                    model, entity, filterArray
+                    model, entity: "/zeim_lista_fatture_passive", filterArray: [new Filter("Id", "EQ", sInvoiceId)]
                 })
-                const row = data?.results?.[0];
-
+                const headerInfo = data?.results?.[0];
                 if (supplierCode) {
-                    const { PartitaIVAcee = "", CodiceFiscale = "", CompanyCode = "" } = row || {}
+                    const { PartitaIVAcee = "", CodiceFiscale = "", CompanyCode = "" } = headerInfo || {}
                     const entity = `/zeim_get_supplier_codeSet(CompanyCode='${CompanyCode}',PartitaIVA='${PartitaIVAcee}',CodiceFiscale='${CodiceFiscale}',SupplierCode='${supplierCode}')`;
                     supplier = await API._getData({
                         model, entity
                     })
-                    row.SelectedSupplierCode = supplier.SupplierCode;
-                    row.SupplierName = supplier.SupplierName;
+                    headerInfo.SelectedSupplierCode = supplier.SupplierCode;
+                    headerInfo.SupplierName = supplier.SupplierName;
 
                 }
-
-                this.getView().setModel(new sap.ui.model.json.JSONModel({ SelectedInvoice: data?.results?.[0], SupplierInfo: supplier, row: [] }));
+                this.getView().setModel(new sap.ui.model.json.JSONModel({ SelectedInvoice: headerInfo, SupplierInfo: supplier, row: [] }));
                 this.getView().bindElement({ path: "/SelectedInvoice" });
             } catch (e) {
                 console.error(e)
             } finally {
-                sap.ui.core.BusyIndicator.hide(0);
+                this.getView().setBusy(false)
             }
         },
         onOpenDialogForAdd: async function () {
@@ -256,6 +250,10 @@ sap.ui.define([
 
             }.bind(this));
         },
+        onSelezionaOrdine: function () {
+            const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
+            debugger
+        }
 
 
     });
