@@ -2251,7 +2251,6 @@ sap.ui.define([
 
             const sSelected =
                 (oData.defaultVariantKey && oData.variants[oData.defaultVariantKey] && oData.defaultVariantKey) ||
-                (oData.lastSelectedKey && oData.variants[oData.lastSelectedKey] && oData.lastSelectedKey) ||
                 "";
 
             if (oData.defaultVariantKey && oData.variants[oData.defaultVariantKey]) {
@@ -2266,7 +2265,7 @@ sap.ui.define([
             const oVM = this._getVariantManagementControl();
             const oData = this._getVariantData();
             const oTable = this.byId("idTreeTable");
-            const sKey = oData.defaultVariantKey || oData.lastSelectedKey;
+            const sKey = oData.defaultVariantKey
 
             if (sKey && oData.variants[sKey]) {
                 oVM.setSelectedKey(sKey);
@@ -2348,16 +2347,22 @@ sap.ui.define([
         },
 
         onVariantManage: function (oEvent) {
+            const oVM = oEvent.getSource();
             const oData = this._getVariantData();
+            const oTable = this.byId("idTreeTable");
 
             const aDeleted = oEvent.getParameter("deleted") || [];
             const aRenamed = oEvent.getParameter("renamed") || [];
             const sDefaultKey = oEvent.getParameter("def");
 
+            const sCurrentKey = oVM.getSelectedKey();
+            let bCurrentDeleted = false;
+
             aDeleted.forEach((sKey) => {
                 delete oData.variants[sKey];
                 if (oData.defaultVariantKey === sKey) oData.defaultVariantKey = "";
                 if (oData.lastSelectedKey === sKey) oData.lastSelectedKey = "";
+                if (sCurrentKey === sKey) bCurrentDeleted = true;
             });
 
             aRenamed.forEach((oRenamed) => {
@@ -2371,9 +2376,30 @@ sap.ui.define([
             } else if (typeof sDefaultKey === "string" && oData.variants[sDefaultKey]) {
                 oData.defaultVariantKey = sDefaultKey;
             }
+            if (oData.defaultVariantKey && !oData.variants[oData.defaultVariantKey]) {
+                oData.defaultVariantKey = "";
+            }
+            if (oData.lastSelectedKey && !oData.variants[oData.lastSelectedKey]) {
+                oData.lastSelectedKey = "";
+            }
 
             this._setVariantData(oData);
             this._initVariantManagement();
+
+            if (bCurrentDeleted) {
+                const sFallbackKey = oData.defaultVariantKey;
+
+                if (sFallbackKey && oData.variants[sFallbackKey]) {
+                    oVM.setSelectedKey(sFallbackKey);
+                    oData.lastSelectedKey = sFallbackKey;
+                    this._setVariantData(oData);
+                    this._applyTableLayout(oData.variants[sFallbackKey].layout, oTable);
+                } else {
+                    oVM.setSelectedKey(oVM.getStandardVariantKey());
+                    this._resetToStandardTableLayout();
+                }
+                this._updateRowHeight();
+            }
 
             sap.m.MessageToast.show("Gestione layout aggiornata.");
         },
