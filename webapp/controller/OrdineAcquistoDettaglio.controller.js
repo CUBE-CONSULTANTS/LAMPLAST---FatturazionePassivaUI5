@@ -50,11 +50,8 @@ sap.ui.define([
 
                 this.getView().setModel(new sap.ui.model.json.JSONModel({ SelectedInvoice: data?.results?.[0], SupplierInfo: supplier, row: [] }));
                 this.getView().bindElement({ path: "/SelectedInvoice" });
-
-
-                await this._loadDettaglioFattura(sInvoiceId);
-                this._updateTotal();
             } catch (e) {
+                console.error(e)
             } finally {
                 sap.ui.core.BusyIndicator.hide(0);
             }
