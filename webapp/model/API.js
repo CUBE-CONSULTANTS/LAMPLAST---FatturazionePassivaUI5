@@ -29,6 +29,26 @@ sap.ui.define([
                     }
                 )
             },
+            _setData: function ({ model, entity, body }) {
+                return new Promise(
+                    function (resolve, reject) {
+                        model.create(entity, body, {
+                            success: function (oDataIn, oResponse) {
+                                debugger
+                                console.log("Success [] -", JSON.stringify(oDataIn))
+                                resolve(oDataIn);
+
+                            },
+                            error: function (error) {
+                                debugger
+                                console.log("Error [] -", JSON.stringify(error))
+                                reject(error)
+                            }
+
+                        })
+                    }
+                )
+            },
 
 
         };

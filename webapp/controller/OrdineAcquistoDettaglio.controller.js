@@ -5,8 +5,9 @@ sap.ui.define([
     "sap/ui/model/Filter",
     "../model/formatter",
     "sap/ui/model/json/JSONModel",
-    "sap/ui/core/routing/History"
-], function (BaseController, MessageToast, API, Filter, formatter, JSONModel, History) {
+    "sap/ui/core/routing/History",
+    "../model/createStructure"
+], function (BaseController, MessageToast, API, Filter, formatter, JSONModel, History, createStructure) {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.OrdineAcquistoDettaglio", {
@@ -250,8 +251,11 @@ sap.ui.define([
 
             }.bind(this));
         },
-        onSelezionaOrdine: function () {
+        onSelezionaOrdine: async function () {
+            const model = this.getOwnerComponent().getModel("mainService");
             const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
+            const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, false)
+            const res = await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
             debugger
         }
 

@@ -4,8 +4,10 @@ sap.ui.define([
     "../model/API",
     'sap/ui/model/Filter',
     "../model/formatter",
+    "../model/createStructure"
 
-], (BaseController, MessageToast, API, Filter, formatter) => {
+
+], (BaseController, MessageToast, API, Filter, formatter, createStructure) => {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.Dettaglio", {
@@ -37,36 +39,75 @@ sap.ui.define([
         _handleRoute: async function (oEvent) {
             const { invoiceId: sInvoiceId, supplierCode = '' } = oEvent.getParameter("arguments");
             const model = this.getOwnerComponent().getModel("mainService");
-            let supplier = {}
+
+            let supplier = {};
+            let headerInfo = null;
+            let rows = [];
+
             try {
                 this.getView().setBusyIndicatorDelay(0);
-                this.getView().setBusy(true)
-                const data = await API._getData({
-                    model, entity: '/zeim_lista_fatture_passive', filterArray: [new Filter("Id", "EQ", sInvoiceId)],
-                })
-                const headerInfo = data?.results?.[0];
-                if (supplierCode) {
-                    const { PartitaIVAcee = "", CodiceFiscale = "", CompanyCode = "" } = headerInfo || {}
-                    const entity = `/zeim_get_supplier_codeSet(CompanyCode='${CompanyCode}',PartitaIVA='${PartitaIVAcee}',CodiceFiscale='${CodiceFiscale}',SupplierCode='${supplierCode}')`;
-                    supplier = await API._getData({
-                        model, entity
-                    })
-                    headerInfo.SelectedSupplierCode = supplier.SupplierCode;
-                    headerInfo.SupplierName = supplier.SupplierName;
+                this.getView().setBusy(true);
+                try {
+                    const data = await API._getData({
+                        model,
+                        entity: '/zeim_lista_fatture_passive',
+                        filterArray: [new Filter("Id", "EQ", sInvoiceId)]
+                    });
+
+                    headerInfo = data?.results?.[0];
+
+                    if (!headerInfo) {
+                        throw new Error(`Fattura ${sInvoiceId} non trovata`);
+                    }
+                } catch (error) {
+                    console.error("Errore caricamento header fattura:", error);
+                    sap.m.MessageToast.show("Errore nel caricamento della fattura");
+                    return;
                 }
-                const rows = await this._loadDettaglioFattura(sInvoiceId, headerInfo);
+                if (supplierCode) {
+                    try {
+                        const {
+                            PartitaIVAcee = "",
+                            CodiceFiscale = "",
+                            CompanyCode = ""
+                        } = headerInfo;
+                        const entity = model.createKey("/zeim_get_supplier_codeSet", {
+                            CompanyCode: CompanyCode,
+                            PartitaIVA: PartitaIVAcee,
+                            CodiceFiscale: CodiceFiscale,
+                            SupplierCode: supplierCode
+                        })
+                        supplier = await API._getData({ model, entity });
+                        headerInfo.SelectedSupplierCode = supplier.SupplierCode;
+                        headerInfo.SupplierName = supplier.SupplierName;
+                    } catch (error) {
+                        console.error("Errore caricamento dati fornitore:", error);
+                        sap.m.MessageToast.show(
+                            "Non è stato possibile caricare i dati del fornitore"
+                        );
+                    }
+                }
+                try {
+                    rows = await this._loadDettaglioFattura(sInvoiceId, headerInfo);
+                } catch (error) {
+                    console.error("Errore caricamento righe fattura:", error);
+                    sap.m.MessageToast.show(
+                        "Non è stato possibile caricare il dettaglio della fattura"
+                    );
+                }
+
                 this.getView().setModel(new sap.ui.model.json.JSONModel({
                     SelectedInvoice: headerInfo,
                     SupplierInfo: supplier,
-                    rows
+                    rows: rows || []
                 }));
+
                 this.getView().bindElement({ path: "/SelectedInvoice" });
-                // this._updateTotal(); //da capire
             } catch (error) {
-                console.error(error)
+                console.error("Errore imprevisto:", error);
                 sap.m.MessageToast.show("Errore nel caricamento della fattura");
             } finally {
-                this.getView().setBusy(false)
+                this.getView().setBusy(false);
             }
         },
         _updateTotal: function () {
@@ -397,7 +438,11 @@ sap.ui.define([
             oRouter.navTo("OrdineAcquistoDettaglio", objNav);
         },
         //create invoice by xml
-        onCreaByXML: function (oEvent) {
+        onCreaByXML: async function (oEvent) {
+            const model = this.getOwnerComponent().getModel("mainService");
+            const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
+            const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, true)
+            const res = await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
             debugger
         }
     });
