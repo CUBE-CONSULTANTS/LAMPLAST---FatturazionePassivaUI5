@@ -63,168 +63,93 @@
 
         <f:content>
             <VBox class="sapUiNoMargin" height="100%" fitContainer="true">
-                <table:Table id="fattureArchiviate" rows="{fattureModel>/results}" selectionMode="MultiToggle" enableColumnReordering="true" fixedColumnCount="1" rowActionCount="1" rowSelectionChange="onRowSelectionChange" class="sapUiNoMargin" sap.ui.fl:flexibility="sap/m/flexibility/EngineFlex">
-                    <table:extension>
-                        <OverflowToolbar>
-                            <Title text="Cruscotto fatture archiviate" />
-                            <VariantManagement id="idVariantManagement" standardItemText="Standard" showSetAsDefault="true" save=".onVariantSave" select=".onVariantSelect" manage=".onVariantManage" />
+                <OverflowToolbar>
+                    <Title text="Cruscotto fatture archiviate" />
+                    <VariantManagement id="idVariantManagement" standardItemText="Standard" showSetAsDefault="true" save=".onVariantSave" select=".onVariantSelect" manage=".onVariantManage" />
+                    <ToolbarSpacer />
+                    <Button icon="sap-icon://action-settings" text="Layout colonne" press=".openPersoDialog" />
+                    <Button icon="sap-icon://excel-attachment" text="Esporta Excel" press=".onExportExcel" />
+                </OverflowToolbar>
 
-                            <ToolbarSpacer />
+                <ScrollContainer horizontal="true" vertical="false" width="100%">
+                    <Table id="fattureArchiviate" items="{fattureModel>/results}" mode="MultiSelect" selectionChange=".onRowSelectionChange" fixedLayout="Strict" growing="true" growingThreshold="50" class="sapUiNoMargin">
 
-                            <Button icon="sap-icon://action-settings" text="Layout colonne" press=".openPersoDialog" />
-                            <Button icon="sap-icon://excel-attachment" text="Esporta Excel" press=".onExportExcel" />
-                        </OverflowToolbar>
-                    </table:extension>
-
-                    <table:rowActionTemplate>
-                        <table:RowAction>
-                            <table:items>
-                                <table:RowActionItem icon="sap-icon://navigation-right-arrow" text="Apri Dettaglio" type="Navigation" press=".onVisualizzaDati" />
-                            </table:items>
-                        </table:RowAction>
-                    </table:rowActionTemplate>
-
-                    <table:columns>
-                        <!-- colonne azione -->
-                        <table:Column width="5rem">
-                            <table:label>
+                        <columns>
+                            <!-- colonne fisse (senza p13nKey, non compaiono nel dialog) -->
+                            <Column width="5rem">
                                 <Label text="Allegato" />
-                            </table:label>
-                            <table:template>
-                                <Button type="Transparent" icon="sap-icon://attachment" enabled="{= Boolean(${fattureModel>TipoAllegato}) &amp;&amp; ${fattureModel>TipoAllegato} !== '0' }" tooltip="{path: 'fattureModel>TipoAllegato', formatter: '.formatter.allegatoText'}" press=".onVisualizzaAllegato" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="4rem">
-                            <table:label>
+                            </Column>
+                            <Column width="4rem">
                                 <Label text="XML" />
-                            </table:label>
-                            <table:template>
-                                <Button type="Transparent" icon="sap-icon://show" press=".onVisualizzaXML" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="4rem">
-                            <table:label>
+                            </Column>
+                            <Column width="4rem">
                                 <Label text="Fattura" />
-                            </table:label>
-                            <table:template>
-                                <Button type="Transparent" icon="sap-icon://pdf-attachment" tooltip="Visualizza Fattura" press=".onVisualizzaPDF" />
-                            </table:template>
-                        </table:Column>
-                        <!-- end colonne azione -->
+                            </Column>
 
-                        <table:Column width="5rem" app:p13nKey="societa_col">
-                            <table:label>
+                            <!-- colonne gestite dal p13n -->
+                            <Column width="5rem" app:p13nKey="societa_col" app:p13nPath="CompanyCode">
                                 <Label text="Società" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>CompanyCode}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="14rem" app:p13nKey="Nomesocieta_col">
-                            <table:label>
+                            </Column>
+                            <Column width="14rem" app:p13nKey="Nomesocieta_col" app:p13nPath="CompanyName">
                                 <Label text="Nome società" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>CompanyName}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="7rem" app:p13nKey="fornitore_col">
-                            <table:label>
+                            </Column>
+                            <Column width="7rem" app:p13nKey="fornitore_col" app:p13nPath="SupplierCode">
                                 <Label text="Fornitore" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>SupplierCode}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="14rem" app:p13nKey="NomeFornitore_col">
-                            <table:label>
+                            </Column>
+                            <Column width="14rem" app:p13nKey="NomeFornitore_col" app:p13nPath="SupplierName">
                                 <Label text="Nome fornitore" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>SupplierName}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="8rem" app:p13nKey="tipoAdE_col">
-                            <table:label>
+                            </Column>
+                            <Column width="8rem" app:p13nKey="tipoAdE_col" app:p13nPath="TipoDocAdE">
                                 <Label text="Tipo AdE" />
-                            </table:label>
-                            <table:template>
-                                <!-- <Text text="{fattureModel>TipoDocAdE}" /> -->
-                                <ObjectIdentifier title="{fattureModel>TipoDocAdE}" text="{fattureModel>TipoDocText}"/>
-
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="10rem" app:p13nKey="NumFattForn_col">
-                            <table:label>
+                            </Column>
+                            <Column width="10rem" app:p13nKey="NumFattForn_col" app:p13nPath="NumeroFattura">
                                 <Label text="N. fattura fornitore" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>NumeroFattura}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="6rem" app:p13nKey="DataFatt_col">
-                            <table:label>
+                            </Column>
+                            <Column width="6rem" app:p13nKey="DataFatt_col" app:p13nPath="DataFattura">
                                 <Label text="Data fattura" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{path:'fattureModel>DataFattura', formatter: '.formatter.formatDate'}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="10rem" app:p13nKey="NumDoc_col">
-                            <table:label>
+                            </Column>
+                            <Column width="10rem" app:p13nKey="NumDoc_col" app:p13nPath="DocumentNumber">
                                 <Label text="N. doc." />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>DocumentNumber}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="6rem" app:p13nKey="Esercizio_col">
-                            <table:label>
+                            </Column>
+                            <Column width="6rem" app:p13nKey="Esercizio_col" app:p13nPath="FiscalYear">
                                 <Label text="Esercizio" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>FiscalYear}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="8rem" app:p13nKey="DocContabile_col">
-                            <table:label>
+                            </Column>
+                            <Column width="8rem" app:p13nKey="DocContabile_col" app:p13nPath="FinanceDocument">
                                 <Label text="Doc contabile" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>FinanceDocument}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="6rem" app:p13nKey="DataReg_col">
-                            <table:label>
+                            </Column>
+                            <Column width="6rem" app:p13nKey="DataReg_col" app:p13nPath="PostingDate">
                                 <Label text="Data registr." />
-                            </table:label>
-                            <table:template>
-                                <Text text="{path:'fattureModel>PostingDate', formatter: '.formatter.formatDate'}" />
-                            </table:template>
-                        </table:Column>
-
-                        <table:Column width="7rem" app:p13nKey="TipoSap_col">
-                            <table:label>
+                            </Column>
+                            <Column width="7rem" app:p13nKey="TipoSap_col" app:p13nPath="DocumentType">
                                 <Label text="Tipo SAP" />
-                            </table:label>
-                            <table:template>
-                                <Text text="{fattureModel>DocumentType}" />
-                            </table:template>
-                        </table:Column>
-                    </table:columns>
-                </table:Table>
+                            </Column>
+                        </columns>
+
+                        <!-- L'ordine delle celle deve corrispondere all'ordine delle colonne -->
+                        <items>
+                            <ColumnListItem type="Navigation" press=".onVisualizzaDati" vAlign="Middle">
+                                <cells>
+                                    <Button type="Transparent" icon="sap-icon://attachment" enabled="{= Boolean(${fattureModel>TipoAllegato}) &amp;&amp; ${fattureModel>TipoAllegato} !== '0' }" tooltip="{path: 'fattureModel>TipoAllegato', formatter: '.formatter.allegatoText'}" press=".onVisualizzaAllegato" />
+                                    <Button type="Transparent" icon="sap-icon://show" press=".onVisualizzaXML" />
+                                    <Button type="Transparent" icon="sap-icon://pdf-attachment" tooltip="Visualizza Fattura" press=".onVisualizzaPDF" />
+
+                                    <Text text="{fattureModel>CompanyCode}" />
+                                    <Text text="{fattureModel>CompanyName}" />
+                                    <Text text="{fattureModel>SupplierCode}" />
+                                    <Text text="{fattureModel>SupplierName}" />
+                                    <ObjectIdentifier title="{fattureModel>TipoDocAdE}" text="{fattureModel>TipoDocText}" />
+                                    <Text text="{fattureModel>NumeroFattura}" />
+                                    <Text text="{path: 'fattureModel>DataFattura', formatter: '.formatter.formatDate'}" />
+                                    <Text text="{fattureModel>DocumentNumber}" />
+                                    <Text text="{fattureModel>FiscalYear}" />
+                                    <Text text="{fattureModel>FinanceDocument}" />
+                                    <Text text="{path: 'fattureModel>PostingDate', formatter: '.formatter.formatDate'}" />
+                                    <Text text="{fattureModel>DocumentType}" />
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </ScrollContainer>
             </VBox>
         </f:content>
 

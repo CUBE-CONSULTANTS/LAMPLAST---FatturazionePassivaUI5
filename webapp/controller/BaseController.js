@@ -915,47 +915,45 @@ sap.ui.define([
 
         //TEST P13N
         _registerForP13n: function (oTable) {
+            if (!oTable) { return; }
 
-            if (!oTable) {
-                console.error("Tabella fattureArchiviate non trovata")
-                return
-            }
+            const oEngine = Engine.getInstance();
+            if (oEngine.isRegistered(oTable)) { return; }   // evita doppia registrazione
 
-            const aMetadata = []
-            this._mInitialWidth = {}
+            const aMetadata = [];
+            this._mInitialWidth = {};
 
             oTable.getColumns().forEach((oColumn) => {
-                const sKey = this._getCustomDataValue(oColumn, "p13nKey")
-                if (!sKey) return
-                const sPath = this._getCustomDataValue(oColumn, "p13nPath")
-                const oHeader = oColumn.getLabel()
-                const sLabel = oHeader && oHeader.getText ? oHeader.getText() : sKey
+                const sKey = this._getCustomDataValue(oColumn, "p13nKey");
+                if (!sKey) { return; }                       // salta Allegato / XML / Fattura
 
-                aMetadata.push({
-                    key: sKey,
-                    label: sLabel,
-                    path: sPath
-                })
-                this._mInitialWidth[sKey] = oColumn.getWidth() || "11rem"
-            })
+                const oHeader = oColumn.getHeader();         // il Label, non il testo
+                const sLabel = oHeader && oHeader.getText ? oHeader.getText() : sKey;
 
-            this.oMetadataHelper = new MetadataHelper(aMetadata)
+                // nella view usi app:property, non p13nPath
+                const sPath = this._getCustomDataValue(oColumn, "property") || sKey;
 
-            Engine.getInstance().register(oTable, {
+                aMetadata.push({ key: sKey, label: sLabel, path: sPath });
+                this._mInitialWidth[sKey] = oColumn.getWidth() || "11rem";
+            });
+
+            this.oMetadataHelper = new MetadataHelper(aMetadata);
+
+            oEngine.register(oTable, {
                 helper: this.oMetadataHelper,
                 controller: {
                     Columns: new SelectionController({
                         targetAggregation: "columns",
                         control: oTable
                     }),
-                    Sorter: new SortController({
-                        control: oTable
-                    }),
-
+                    Sorter: new SortController({ control: oTable })
                 }
-            })
+            });
 
-            Engine.getInstance().attachStateChange(this.handleStateChange, this)
+            if (!this._bStateChangeAttached) {
+                oEngine.attachStateChange(this.handleStateChange, this);
+                this._bStateChangeAttached = true;
+            }
         },
         _getCustomDataValue: function (oControl, sKey) {
             const oData = oControl.getCustomData().find(
@@ -964,7 +962,10 @@ sap.ui.define([
             return oData ? oData.getValue() : undefined
         },
         openPersoDialog: function (oEvent) {
-            const oTable = oEvent.getSource().getParent().getParent()
+            const items = oEvent.getSource().getParent().getParent().getItems()
+            // const oTable = oEvent.getSource().getParent().getParent()
+            //prova
+            const oTable = items[items.length-1].getContent()[0]
             if (!oTable) return
 
             Engine.getInstance().show(

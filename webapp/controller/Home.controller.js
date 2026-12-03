@@ -2509,5 +2509,30 @@ sap.ui.define([
                 );
             }.bind(this));
         },
+        onColumnDrop: function (oEvent) {
+            const oDragged = oEvent.getParameter("draggedControl");
+            const oDropped = oEvent.getParameter("droppedControl");
+            const sPosition = oEvent.getParameter("dropPosition"); // "Before" o "After"
+
+            if (oDragged === oDropped) {
+                return;
+            }
+
+            const aColumns = this._getOrderedColumns();
+            aColumns.splice(aColumns.indexOf(oDragged), 1);
+
+            let iTarget = aColumns.indexOf(oDropped);
+            if (sPosition === "After") {
+                iTarget++;
+            }
+            aColumns.splice(iTarget, 0, oDragged);
+
+            aColumns.forEach((oColumn, i) => oColumn.setOrder(i));
+            this.byId("idTreeTable").invalidate();
+        },
+        _getOrderedColumns: function () {
+            return this.byId("idTreeTable").getColumns().slice()
+                .sort((a, b) => a.getOrder() - b.getOrder());
+        },
     });
 });
