@@ -11,9 +11,9 @@
                         <!-- Filtri CLIENT: agiscono sui dati già caricati -->
                         <fb:FilterGroupItem name="Company" label="Società" groupName="General" visibleInFilterBar="true">
                             <fb:control>
-                                <Select width="300px" forceSelection="false" items="{
-                                    path: 'MCSocieta>/ZR_EIM_COMPANY'}" selectedKey="{assignSAPDocument>/filter/Company}">
-                                    <core:Item key="{MCSocieta>CompanyCode}" text="{MCSocieta>CompanyCode}" />
+                                <Select busyIndicatorSize="Small" busyIndicatorDelay="0" width="300px" forceSelection="false" items="{
+                                    path: 'mainService>/ZR_EIM_COMPANY'}" selectedKey="{assignSAPDocument>/filter/Company}">
+                                    <core:Item key="{mainService>CompanyCode}" text="{mainService>CompanyCode}" />
                                 </Select>
                             </fb:control>
                         </fb:FilterGroupItem>

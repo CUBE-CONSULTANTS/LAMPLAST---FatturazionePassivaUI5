@@ -252,11 +252,26 @@ sap.ui.define([
             }.bind(this));
         },
         onSelezionaOrdine: async function () {
-            const model = this.getOwnerComponent().getModel("mainService");
             const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
-            const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, false)
-            const res = await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
-            debugger
+            const model = this.getOwnerComponent().getModel("mainService");
+
+            try {
+                this.getView().setBusyIndicatorDelay(0);
+                this.getView().setBusy(true)
+
+                const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, false)
+                await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
+
+            } catch (error) {
+                console.error("Errore nella creazione della fattura")
+                sap.m.MessageBox.error("Errore nella creazione della fattura")
+            } finally {
+                this.getView().setBusy(false)
+                sap.m.MessageToast.show("Fattura creata con successo")
+                const oRouter = this.getOwnerComponent().getRouter()
+                oRouter.navTo("RouteHome");
+            }
+
         }
 
 
