@@ -206,12 +206,11 @@ sap.ui.define([
                 const oModel = this.getView().getModel("assignSAPDocument");
                 const filter = oModel.getProperty("/filter");
 
-                const multiInputSupplier = this.byId("filterSupplier");
+                const multiInputSupplier = this.byId("SupplierFilter");
                 const aTokens = multiInputSupplier ? multiInputSupplier.getTokens() : [];
                 const sSupplier = aTokens.length ? aTokens[0].getKey() : '';
-
                 const param = {
-                    ...filter,
+                    ...structuredClone(filter),
                     Supplier: sSupplier,
                     DdtDate: formatter._formatDdtDate(filter.DdtDate)
                 };
@@ -273,7 +272,16 @@ sap.ui.define([
                 oRouter.navTo("RouteHome");
             }
 
-        }
+        },
+        onFilterBarClear: function () {
+            this.getView().getModel("assignSAPDocument").setProperty("/filter", {
+                Supplier: '',
+                Company: '',
+                PurchOrd: '',
+                DdtNumber: '',
+                DdtDate: ''
+            })
+        },
 
 
     });

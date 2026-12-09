@@ -53,10 +53,10 @@
                         <Column>
                             <Text text="Ordine d'acquisto" />
                         </Column>
-                        <Column minScreenWidth="2500px" demandPopin="true" popinDisplay="Inline">
+                        <Column >
                             <Text text="Posizione" />
                         </Column>
-                        <Column minScreenWidth="2450px" demandPopin="true" popinDisplay="Inline">
+                        <Column >
                             <Text text="Data ordine" />
                         </Column>
                         <Column>
@@ -68,24 +68,25 @@
                         <Column>
                             <Text text="Documento materiale" />
                         </Column>
-                        <Column minScreenWidth="2600px" demandPopin="true" popinDisplay="Inline">
+                        <Column >
                             <Text text="Anno doc. materiale" />
                         </Column>
-                        <Column minScreenWidth="2600px" demandPopin="true" popinDisplay="Inline">
+                        <Column >
                             <Text text="Pos. doc. materiale" />
                         </Column>
-                        <Column minScreenWidth="2400px" demandPopin="true" popinDisplay="Inline">
-                            <Text text="Data documento" />
-                        </Column>
-                        <Column minScreenWidth="2400px" demandPopin="true" popinDisplay="Inline">
+
+                        <Column >
                             <Text text="Data registrazione" />
                         </Column>
                         <Column>
                             <Text text="Riferimento (DDT)" />
                         </Column>
-                        <Column width="6rem">
-                            <Text text="Dare/Avere" />
+                        <Column >
+                            <Text text="Data documento" />
                         </Column>
+                        <!-- <Column width="6rem">
+                            <Text text="Dare/Avere" />
+                        </Column> -->
                         <Column width="7rem" hAlign="End">
                             <Text text="Quantità" />
                         </Column>
@@ -113,16 +114,17 @@
                                 <Text text="{assignSAPDocument>MovDocumentNumber}" />
                                 <Text text="{assignSAPDocument>MovDocumentYear}" />
                                 <Text text="{assignSAPDocument>MovDocumentItem}" />
-                                <Text text="{
-                                        path: 'assignSAPDocument>MovDocumentDate',
-                                        formatter:'.formatter.formatDate'
-                                    }" />
+
                                 <Text text="{
                                         path: 'assignSAPDocument>MovPostingDate',
                                         formatter:'.formatter.formatDate'
                                     }" />
                                 <Text text="{assignSAPDocument>ReferenceID}" />
-                                <Text text="{= ${assignSAPDocument>DebitCreditCode} === 'S' ? 'Dare' : ${assignSAPDocument>DebitCreditCode} === 'H' ? 'Avere' : ${assignSAPDocument>DebitCreditCode} }" />
+                                <Text text="{
+                                        path: 'assignSAPDocument>MovDocumentDate',
+                                        formatter:'.formatter.formatDate'
+                                    }" />
+                                <!-- <Text text="{= ${assignSAPDocument>DebitCreditCode} === 'S' ? 'Dare' : ${assignSAPDocument>DebitCreditCode} === 'H' ? 'Avere' : ${assignSAPDocument>DebitCreditCode} }" /> -->
                                 <Text text="{
                                         path: 'assignSAPDocument>DocumentQuantity',
                                         type: 'sap.ui.model.type.Float',

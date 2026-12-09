@@ -241,17 +241,6 @@
                                         </table:template>
                                     </table:Column>
 
-                                    <table:Column width="7rem" hAlign="End">
-                                        <table:label>
-                                            <m:Label text="Data documento unitario" wrapping="true"/>
-                                        </table:label>
-                                        <table:template>
-                                            <m:Text text="{
-                                                        path: 'MovDocumentDate',
-                                                        formatter:'.formatter.formatDate'
-                                                    }" />
-                                        </table:template>
-                                    </table:Column>
 
                                     <table:Column width="8rem" hAlign="End">
                                         <table:label>
@@ -273,15 +262,26 @@
                                             <m:Text text="{ReferenceID}" />
                                         </table:template>
                                     </table:Column>
+                                    <table:Column width="7rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Data documento unitario" wrapping="true"/>
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{
+                                                        path: 'MovDocumentDate',
+                                                        formatter:'.formatter.formatDate'
+                                                    }" />
+                                        </table:template>
+                                    </table:Column>
 
-                                    <table:Column width="7rem">
+                                    <!-- <table:Column width="7rem">
                                         <table:label>
                                             <m:Label text="Dare/Avere" />
                                         </table:label>
                                         <table:template>
                                             <m:Text text="{= ${DebitCreditCode} === 'S' ? 'Dare' : ${DebitCreditCode} === 'H' ? 'Avere' : ${DebitCreditCode} }" />
                                         </table:template>
-                                    </table:Column>
+                                    </table:Column> -->
 
                                     <table:Column width="7rem" hAlign="End">
                                         <table:label>
