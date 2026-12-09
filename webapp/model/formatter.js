@@ -66,6 +66,14 @@ sap.ui.define([], function () {
             return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" })
                 .format(Number(v) || 0);
         },
-
+        _formatDdtDate: function (vDate) {
+            if (!vDate) { return ''; }
+            const oDate = vDate instanceof Date ? vDate : new Date(vDate);
+            if (isNaN(oDate.getTime())) { return ''; }
+            const yyyy = oDate.getFullYear();
+            const mm = String(oDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(oDate.getDate()).padStart(2, '0');
+            return `${yyyy}${mm}${dd}`;
+        },
     };
 });

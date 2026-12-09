@@ -65,16 +65,13 @@ sap.ui.define([
                 this.getView().setBusy(true)
                 const { CompanyCode: Company, SelectedSupplierCode: Supplier } = objSelected
                 const { NumeroDDT: DdtNumber, DataDDT: DdtDate, odaIdDocumento: PurchOrd } = objSelectedFattura
-                var oDate = (DdtDate instanceof Date) ? DdtDate : new Date(DdtDate);
 
 
                 const params = {
                     Company,
                     Supplier,
                     DdtNumber: DdtNumber || '',
-                    DdtDate: DdtDate
-                        ? `${oDate.getFullYear()}${oDate.getMonth()}${oDate.getDate()}`
-                        : '',
+                    DdtDate: formatter._formatDdtDate(DdtDate),
                     PurchOrd: PurchOrd || ''
                 }
                 await this.getLista_movimenti_ordine(params, objSelectedFattura, objSelected)
@@ -97,6 +94,10 @@ sap.ui.define([
                 const text = await this._getSupplierName(params.Supplier).catch(() => "");
                 aSupplier = [{ key: params.Supplier, text: text }];
             }
+            const sDdtDate = params?.DdtDate || '';
+            const oDdtDate = sDdtDate
+                ? new Date(+sDdtDate.slice(0, 4), +sDdtDate.slice(4, 6) - 1, +sDdtDate.slice(6, 8))
+                : null;
 
             const oData = {
                 info: oDataCall,
@@ -105,7 +106,7 @@ sap.ui.define([
                     Company: params?.Company || '',
                     PurchOrd: params?.PurchOrd || '',
                     DdtNumber: params?.DdtNumber || '',
-                    DdtDate: params?.DdtDate || ''
+                    DdtDate: oDdtDate || ''
                 }
             };
 
@@ -209,11 +210,11 @@ sap.ui.define([
                 const aTokens = multiInputSupplier ? multiInputSupplier.getTokens() : [];
                 const sSupplier = aTokens.length ? aTokens[0].getKey() : '';
 
-                let param = { ...filter, Supplier: sSupplier };
-                if (!!param?.DdtDate) {
-                    var oDate = (param?.DdtDate instanceof Date) ? param?.DdtDate : new Date(param?.DdtDate);
-                    param['DdtDate'] = `${oDate.getFullYear()}${oDate.getMonth()}${oDate.getDate()}` || ''
-                }
+                const param = {
+                    ...filter,
+                    Supplier: sSupplier,
+                    DdtDate: formatter._formatDdtDate(filter.DdtDate)
+                };
                 await this.getLista_movimenti_ordine(param);
             } catch (err) {
                 const messageError = "Errore nel recupero delle informazioni"

@@ -39,7 +39,10 @@
                         </fb:FilterGroupItem>
                         <fb:FilterGroupItem name="DdtDate" label="Data Bolla" groupName="General" visibleInFilterBar="true">
                             <fb:control>
-                                <DatePicker width="250px" value="{assignSAPDocument>/filter/DdtDate}"/>
+                                <DatePicker width="250px" value="{
+                                    path:'assignSAPDocument>/filter/DdtDate',  
+                                    type: 'sap.ui.model.type.Date',
+                                    formatOptions: { pattern: 'dd/MM/yyyy' }}"/>
                             </fb:control>
                         </fb:FilterGroupItem>
 

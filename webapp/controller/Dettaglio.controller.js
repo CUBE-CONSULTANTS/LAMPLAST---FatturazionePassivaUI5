@@ -149,10 +149,104 @@ sap.ui.define([
                 FileName: sFileName
             });
             const data = await API._getData({ model: oModel, entity })
+            debugger
+            // const data =
+            // {
+            //     "Data": JSON.stringify({
+            //         "FatturaElettronicaBody": {
+            //             "DatiGenerali": {
+            //                 "DatiGeneraliDocumento": {
+            //                     "TipoDocumento": "TD01",
+            //                     "Divisa": "EUR",
+            //                     "Data": "2026-12-01",
+            //                     "Numero": "123/2026",
+            //                     "ImportoTotaleDocumento": 1830.00
+            //                 },
+            //                 "DatiOrdineAcquisto": [
+            //                     {
+            //                         "RiferimentoNumeroLinea": ["1", "2"],
+            //                         "IdDocumento": "4500000116",
+            //                         "Data": "2026-11-15",
+            //                         "NumItem": "10"
+            //                     },
+            //                     {
+            //                         "RiferimentoNumeroLinea": "3",
+            //                         "IdDocumento": "4500012346",
+            //                         "Data": "2026-11-20",
+            //                         "NumItem": "20"
+            //                     }
+            //                 ],
+            //                 "DatiDDT": [
+            //                     {
+            //                         "NumeroDDT": "DDT-001",
+            //                         "DataDDT": "2026-11-25",
+            //                         "RiferimentoNumeroLinea": ["1", "2"]
+            //                     },
+            //                     {
+            //                         "NumeroDDT": "DDT-002",
+            //                         "DataDDT": "2026-11-28",
+            //                         "RiferimentoNumeroLinea": "3"
+            //                     }
+            //                 ]
+            //             },
+            //             "DatiBeniServizi": {
+            //                 "DettaglioLinee": [
+            //                     {
+            //                         "NumeroLinea": 1,
+            //                         "CodiceArticolo": {
+            //                             "CodiceTipo": "SKU",
+            //                             "CodiceValore": "ART-001"
+            //                         },
+            //                         "Descrizione": "Materiale informatico",
+            //                         "Quantita": 2,
+            //                         "UnitaMisura": "PZ",
+            //                         "PrezzoUnitario": 500.00,
+            //                         "PrezzoTotale": 1000.00,
+            //                         "AliquotaIVA": 22.00
+            //                     },
+            //                     {
+            //                         "NumeroLinea": 2,
+            //                         "CodiceArticolo": {
+            //                             "CodiceTipo": "SKU",
+            //                             "CodiceValore": "ART-002"
+            //                         },
+            //                         "Descrizione": "Monitor professionale 27 pollici",
+            //                         "Quantita": 1,
+            //                         "UnitaMisura": "PZ",
+            //                         "PrezzoUnitario": 300.00,
+            //                         "PrezzoTotale": 300.00,
+            //                         "AliquotaIVA": 22.00
+            //                     },
+            //                     {
+            //                         "NumeroLinea": 3,
+            //                         "CodiceArticolo": {
+            //                             "CodiceTipo": "SKU",
+            //                             "CodiceValore": "ART-003"
+            //                         },
+            //                         "Descrizione": "Servizi di installazione",
+            //                         "Quantita": 1,
+            //                         "UnitaMisura": "ORA",
+            //                         "PrezzoUnitario": 200.00,
+            //                         "PrezzoTotale": 200.00,
+            //                         "AliquotaIVA": 22.00
+            //                     }
+            //                 ],
+            //                 "DatiRiepilogo": [
+            //                     {
+            //                         "AliquotaIVA": 22.00,
+            //                         "ImponibileImporto": 1500.00,
+            //                         "Imposta": 330.00,
+            //                         "EsigibilitaIVA": "I"
+            //                     }
+            //                 ]
+            //             }
+            //         }
+            //     })
+            // }
             return this._bindFatturaData(JSON?.parse(data?.Data) || {}, headerInfo);
 
         },
-        _bindFatturaData: function (sData, headerInfo = {}) {
+        _bindFatturaData: async function (sData, headerInfo = {}) {
             const oBody = sData.FatturaElettronicaBody;
             const oBeniServizi = oBody?.DatiBeniServizi;
 
@@ -186,15 +280,31 @@ sap.ui.define([
             }
 
             this._mapOrdineAcquisto(sData);
-            const rows = toArray(oBeniServizi?.DettaglioLinee).map(x => ({
-                ...x,
-                // ...this._emptySapFields(),
-                CompanyCode: headerInfo.CompanyCode || '',
-                SupplierCode: headerInfo.SelectedSupplierCode || headerInfo.SupplierCode || '',
-                PurchOrd: x.odaIdDocumento || '',
-                NumeroDDT: x.NumeroDDT || '',
-                DataDDT: x.DataDDT,
-            }));
+            // const rows = toArray(oBeniServizi?.DettaglioLinee).map(x => ({
+            //     ...x,
+            //     // ...this._emptySapFields(),
+            //     CompanyCode: headerInfo.CompanyCode || '',
+            //     SupplierCode: headerInfo.SelectedSupplierCode || headerInfo.SupplierCode || '',
+            //     PurchOrd: x.odaIdDocumento || '',
+            //     NumeroDDT: x.NumeroDDT || '',
+            //     DataDDT: x.DataDDT,
+            // }));
+            const model = this.getOwnerComponent().getModel("mainService");
+
+            const rows = await Promise.all(toArray(oBeniServizi?.DettaglioLinee).map(async (x) => {
+                debugger
+
+                // const getInfoPO = await API._getData({ model, entity: `/ZEIM_SEARCH_PO_NUMBER('${x.odaIdDocumento}')` });
+                return {
+                    ...x,
+                    // ...this._emptySapFields(),
+                    CompanyCode: headerInfo.CompanyCode || '',
+                    SupplierCode: headerInfo.SelectedSupplierCode || headerInfo.SupplierCode || '',
+                    PurchOrd: x.odaIdDocumento || '',
+                    NumeroDDT: x.NumeroDDT || '',
+                    DataDDT: x.DataDDT,
+                }
+            }))
             return rows;
         },
         _mapOrdineAcquisto: function (oFattura) {
@@ -271,15 +381,12 @@ sap.ui.define([
                 this.getView().setBusyIndicatorDelay(0)
                 this.getView().setBusy(true)
                 const { CompanyCode: Company, SupplierCode: Supplier, NumeroDDT: DdtNumber, DataDDT: DdtDate, PurchOrd } = objSelected
-                var oDate = (DdtDate instanceof Date) ? DdtDate : new Date(DdtDate);
 
                 const params = {
                     Company,
                     Supplier,
                     DdtNumber,
-                    DdtDate: DdtDate
-                        ? `${oDate.getFullYear()}${oDate.getMonth()}${oDate.getDate()}`
-                        : '',
+                    DdtDate: formatter._formatDdtDate(DdtDate),
                     PurchOrd: PurchOrd || ''
                 }
                 await this.getLista_movimenti_ordine(params, objSelectedFattura, objSelected)
@@ -308,6 +415,10 @@ sap.ui.define([
                 const text = await this._getSupplierName(params.Supplier).catch(() => "");
                 aSupplier = [{ key: params.Supplier, text: text }];
             }
+            const sDdtDate = params?.DdtDate || '';
+            const oDdtDate = sDdtDate
+                ? new Date(+sDdtDate.slice(0, 4), +sDdtDate.slice(4, 6) - 1, +sDdtDate.slice(6, 8))
+                : null;
 
             const oData = {
                 info: oDataCall,
@@ -316,7 +427,7 @@ sap.ui.define([
                     Company: params?.Company || '',
                     PurchOrd: params?.PurchOrd || '',
                     DdtNumber: params?.DdtNumber || '',
-                    DdtDate: params?.DdtDate || ''
+                    DdtDate: oDdtDate || ''
                 }
             };
             const oModel = this.getView().getModel("assignSAPDocument");
@@ -362,7 +473,7 @@ sap.ui.define([
                 const aTokens = multiInputSupplier ? multiInputSupplier.getTokens() : [];
                 const sSupplier = aTokens.length ? aTokens[0].getKey() : '';
 
-                const param = { ...filter, Supplier: sSupplier };
+                const param = { ...filter, Supplier: sSupplier, DdtDate: formatter._formatDdtDate(filter.DdtDate) };
                 await this.getLista_movimenti_ordine(param);
             } catch (err) {
                 const messageError = "Errore nel recupero delle informazioni"
