@@ -241,50 +241,6 @@ sap.ui.define([
 
                 sap.m.MessageToast.show("Gestione layout aggiornata.")
             },
-            // onVariantManage: function (oEvent) {
-            //     const oVM = oEvent.getSource()
-            //     const oData = this._getVariantData()
-            //     // const sStandardKey = oVM.getStandardVariantKey()
-
-            //     const aDeleted = oEvent.getParameter("deleted") || []
-            //     const aRenamed = oEvent.getParameter("renamed") || []
-            //     const sDefaultKey = oEvent.getParameter("def")
-
-            //     aDeleted.forEach((sKey) => {
-            //         delete oData.variants[sKey]
-            //         if (oData.defaultVariantKey === sKey) {
-            //             oData.defaultVariantKey = ""
-            //         }
-            //         if (oData.lastSelectedKey === sKey) {
-            //             oData.lastSelectedKey = ""
-            //         }
-            //     })
-
-            //     aRenamed.forEach((oRenamed) => {
-            //         if (
-            //             typeof oRenamed === "object" &&
-            //             oRenamed.key &&
-            //             oData.variants[oRenamed.key]
-            //         ) {
-            //             oData.variants[oRenamed.key].name = oRenamed.name
-            //         }
-            //     })
-
-            //     if (sDefaultKey === false) {
-            //         oData.defaultVariantKey = ""
-            //     } else if (
-            //         typeof sDefaultKey === "string" &&
-            //         oData.variants[sDefaultKey]
-            //     ) {
-            //         oData.defaultVariantKey = sDefaultKey
-            //     }
-
-            //     this._setVariantData(oData)
-            //     this._initVariantManagement()
-
-            //     sap.m.MessageToast.show("Gestione layout aggiornata.")
-            // },
-
             //localestorage
             _getVariantStorageKey: function () {
                 return "ZEIM_FATTURAZIONE_PASSIVA_ARCH_VARIANTS"
@@ -528,9 +484,69 @@ sap.ui.define([
                     }.bind(this)
                 )
             },
+            //TODO
             onExportExcel: function (oEvent) {
                 debugger
-            }
+            },
+            onUnarchiveSelected: async function (oEvent) {
+                debugger
+                const table = this.getView()?.byId("fattureArchiviate")
+                const indexSelected = table?.getSelectedIndices() || []
+                if (indexSelected?.length == 0) {
+                    sap.m.MessageToast.show("Seleziona almeno una fattura.")
+                    return
+                }
+                const idSelected = indexSelected.map(x => {
+                    return table.getContextByIndex(x[0]).getObject()?.Id || null
+                }).filter(Boolean)
+
+
+                const text = `Confermi l'annullamento archiviazione per ${idSelected.length} ${idSelected.length > 1 ? 'fatture' : 'fattura'}?`
+                const response = await this.openConfirmDialog(text)
+                if (response == 'OK') {
+                    this.getView().setBusyIndicatorDelay(0);
+                    this.getView().setBusy(true)
+                    try {
+                        const res = await this._unarchiveByIds(idSelected);
+                        const aOk = res.ok || [];
+                        const aKo = res.ko || [];
+
+                        table.clearSelection();
+                        this._onObjectMatched();
+
+                        if (aKo.length) {
+                            sap.m.MessageBox.warning(`Annullate ${aOk.length} fatture, ${aKo.length} in errore.`);
+                        } else {
+                            sap.m.MessageToast.show("Archiviazione annullata con successo");
+                        }
+                    } catch (error) {
+                        sap.m.MessageBox.error("Errore durante annullamento archiviazione");
+                    } finally {
+                        this.getView().setBusy(false)
+                    }
+                }
+            },
+            _unarchiveByIds: async function (aIds) {
+                const oODataModel = this.getOwnerComponent().getModel("mainService");
+
+                const runOne = (sId) => {
+                    const sPath = oODataModel.createKey("/ZC_EIM_FPXML", { ID: sId });
+                    return new Promise((resolve, reject) => {
+                        oODataModel.update(sPath, { Archv: false }, {
+                            merge: true,
+                            success: () => resolve(sId),
+                            error: (err) => reject({ id: sId, err })
+                        });
+                    });
+                };
+
+                const aRes = await Promise.allSettled(aIds.map(runOne));
+                const ok = aRes.filter(r => r.status === "fulfilled").map(r_1 => r_1.value);
+                const ko = aRes.filter(r_2 => r_2.status === "rejected").map(r_3 => r_3.reason.id);
+                if (ok.length === 0) throw new Error("ALL_FAILED");
+                return { ok, ko };
+            },
+
         }
     )
 })
