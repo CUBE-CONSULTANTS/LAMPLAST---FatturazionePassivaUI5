@@ -6,8 +6,10 @@ sap.ui.define([
     "../model/formatter",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/routing/History",
-    "../model/createStructure"
-], function (BaseController, MessageToast, API, Filter, formatter, JSONModel, History, createStructure) {
+    "../model/createStructure",
+    "sap/m/MessageBox",
+
+], function (BaseController, MessageToast, API, Filter, formatter, JSONModel, History, createStructure, MessageBox) {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.OrdineAcquistoDettaglio", {
@@ -267,9 +269,14 @@ sap.ui.define([
                 sap.m.MessageBox.error("Errore nella creazione della fattura")
             } finally {
                 this.getView().setBusy(false)
-                sap.m.MessageToast.show("Fattura creata con successo")
-                const oRouter = this.getOwnerComponent().getRouter()
-                oRouter.navTo("RouteHome");
+                MessageBox.information("Fattura creata con successo", {
+                    actions: [MessageBox.Action.OK],
+                    onClose: () => {
+                        const oRouter = this.getOwnerComponent().getRouter();
+                        oRouter.navTo("RouteHome");
+                    }
+                });
+
             }
 
         },
