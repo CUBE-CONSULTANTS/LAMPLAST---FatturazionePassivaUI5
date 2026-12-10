@@ -490,7 +490,7 @@ sap.ui.define([
             onExportExcel: function () {
                 const oTable = this.byId("fattureArchiviate");
                 const aResults = this.getView().getModel("fattureModel").getProperty("/results") || [];
-
+                if (aResults.length == 0) { sap.m.MessageToast.show("Non ci sono fatture da poter scaricare"); return }
                 const rows = aResults.map(oRow => ({
                     ...oRow,
                     TipoAdEExport: [oRow.TipoDocAdE, oRow.TipoDocText].filter(Boolean).join(" - ")
