@@ -6,8 +6,10 @@ sap.ui.define([
     "sap/m/p13n/MetadataHelper",
     "sap/m/p13n/Engine",
     "sap/m/p13n/SelectionController",
+    "sap/ui/export/Spreadsheet",
+
 ], (
-    BaseController, VariantItem, API, formatter, MetadataHelper, Engine, SelectionController,
+    BaseController, VariantItem, API, formatter, MetadataHelper, Engine, SelectionController, Spreadsheet
 ) => {
     "use strict"
 
@@ -484,10 +486,47 @@ sap.ui.define([
                     }.bind(this)
                 )
             },
-            //TODO
-            onExportExcel: function (oEvent) {
-                debugger
+            //Export exel delle fatture archiviate
+            onExportExcel: function () {
+                const oTable = this.byId("fattureArchiviate");
+                const aResults = this.getView().getModel("fattureModel").getProperty("/results") || [];
+
+                const rows = aResults.map(oRow => ({
+                    ...oRow,
+                    TipoAdEExport: [oRow.TipoDocAdE, oRow.TipoDocText].filter(Boolean).join(" - ")
+                }));
+
+                const columns = oTable.getColumns().map(oColumn => {
+                    const oTemplate = oColumn.getTemplate();
+                    let sProperty = oTemplate.getBindingPath("text");
+
+                    if (oTemplate.isA("sap.m.ObjectIdentifier")) {
+                        sProperty = oTemplate.getBindingPath("title") === "TipoDocAdE"
+                            ? "TipoAdEExport"
+                            : sProperty || oTemplate.getBindingPath("title");
+                    }
+
+                    return sProperty ? {
+                        label: oColumn.getLabel().getText(),
+                        property: sProperty,
+                        type: oColumn.data("exportType") || "string",
+                    } : null;
+                }).filter(Boolean);
+
+                console.log(columns, rows[0]);
+
+                const oSheet = new Spreadsheet({
+                    workbook: { columns },
+                    dataSource: rows,
+                    fileName: "Fatture_Passive_Archiviate.xlsx",
+                    worker: false
+                });
+
+                oSheet.build()
+                    .then(() => sap.m.MessageToast.show("Export completato."))
+                    .finally(() => oSheet.destroy());
             },
+            //ANNULLAMENTO ARCHIVIAZIONE
             onUnarchiveSelected: async function (oEvent) {
                 debugger
                 const table = this.getView()?.byId("fattureArchiviate")

@@ -104,7 +104,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="4rem">
+                        <table:Column width="4rem" app:exportType="string">
                             <table:label>
                                 <Label text="Fattura" />
                             </table:label>
@@ -114,7 +114,7 @@
                         </table:Column>
                         <!-- end colonne azione -->
 
-                        <table:Column width="5rem" app:p13nKey="societa_col">
+                        <table:Column width="5rem" app:p13nKey="societa_col" app:exportType="string">
                             <table:label>
                                 <Label text="Società" />
                             </table:label>
@@ -123,7 +123,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="14rem" app:p13nKey="Nomesocieta_col">
+                        <table:Column width="14rem" app:p13nKey="Nomesocieta_col" app:exportType="string">
                             <table:label>
                                 <Label text="Nome società" />
                             </table:label>
@@ -132,7 +132,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="7rem" app:p13nKey="fornitore_col">
+                        <table:Column width="7rem" app:p13nKey="fornitore_col" app:exportType="string">
                             <table:label>
                                 <Label text="Fornitore" />
                             </table:label>
@@ -141,7 +141,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="14rem" app:p13nKey="NomeFornitore_col">
+                        <table:Column width="14rem" app:p13nKey="NomeFornitore_col" app:exportType="string">
                             <table:label>
                                 <Label text="Nome fornitore" />
                             </table:label>
@@ -150,7 +150,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="8rem" app:p13nKey="tipoAdE_col">
+                        <table:Column width="8rem" app:p13nKey="tipoAdE_col" app:exportType="string">
                             <table:label>
                                 <Label text="Tipo AdE" />
                             </table:label>
@@ -161,7 +161,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="10rem" app:p13nKey="NumFattForn_col">
+                        <table:Column width="10rem" app:p13nKey="NumFattForn_col" app:exportType="string">
                             <table:label>
                                 <Label text="N. fattura fornitore" />
                             </table:label>
@@ -170,7 +170,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="6rem" app:p13nKey="DataFatt_col">
+                        <table:Column width="6rem" app:p13nKey="DataFatt_col" app:exportType="date">
                             <table:label>
                                 <Label text="Data fattura" />
                             </table:label>
@@ -179,7 +179,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="10rem" app:p13nKey="NumDoc_col">
+                        <table:Column width="10rem" app:p13nKey="NumDoc_col" app:exportType="string">
                             <table:label>
                                 <Label text="N. doc." />
                             </table:label>
@@ -188,7 +188,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="6rem" app:p13nKey="Esercizio_col">
+                        <table:Column width="6rem" app:p13nKey="Esercizio_col" app:exportType="string">
                             <table:label>
                                 <Label text="Esercizio" />
                             </table:label>
@@ -197,7 +197,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="8rem" app:p13nKey="DocContabile_col">
+                        <table:Column width="8rem" app:p13nKey="DocContabile_col" app:exportType="string">
                             <table:label>
                                 <Label text="Doc contabile" />
                             </table:label>
@@ -206,7 +206,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="6rem" app:p13nKey="DataReg_col">
+                        <table:Column width="6rem" app:p13nKey="DataReg_col" app:exportType="date">
                             <table:label>
                                 <Label text="Data registr." />
                             </table:label>
@@ -215,7 +215,7 @@
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="7rem" app:p13nKey="TipoSap_col">
+                        <table:Column width="7rem" app:p13nKey="TipoSap_col" app:exportType="string">
                             <table:label>
                                 <Label text="Tipo SAP" />
                             </table:label>
