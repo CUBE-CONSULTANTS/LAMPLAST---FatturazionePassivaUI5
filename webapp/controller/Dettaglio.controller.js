@@ -4,10 +4,10 @@ sap.ui.define([
     "../model/API",
     'sap/ui/model/Filter',
     "../model/formatter",
-    "../model/createStructure"
+    "../model/createStructure",
+    "sap/m/MessageBox",
 
-
-], (BaseController, MessageToast, API, Filter, formatter, createStructure) => {
+], (BaseController, MessageToast, API, Filter, formatter, createStructure, MessageBox) => {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.Dettaglio", {
@@ -145,11 +145,13 @@ sap.ui.define([
                 MessageToast.show("FileName fattura mancante");
                 return { fattura: {}, rows: [] };
             }
-            const entity = oModel.createKey("/ZEIM_DettaglioFattura", {
-                FileName: sFileName
-            });
-            const data = await API._getData({ model: oModel, entity })
+            const data = await API._getData({
+                model: oModel, entity: oModel.createKey("/ZEIM_DettaglioFattura", {
+                    FileName: sFileName
+                })
+            })
             debugger
+            //MOCK
             // const data =
             // {
             //     "Data": JSON.stringify({
@@ -165,13 +167,13 @@ sap.ui.define([
             //                 "DatiOrdineAcquisto": [
             //                     {
             //                         "RiferimentoNumeroLinea": ["1", "2"],
-            //                         "IdDocumento": "4500000116",
+            //                         "IdDocumento": "45000000",
             //                         "Data": "2026-11-15",
             //                         "NumItem": "10"
             //                     },
             //                     {
             //                         "RiferimentoNumeroLinea": "3",
-            //                         "IdDocumento": "4500012346",
+            //                         "IdDocumento": "4500000001",
             //                         "Data": "2026-11-20",
             //                         "NumItem": "20"
             //                     }
@@ -292,9 +294,18 @@ sap.ui.define([
             const model = this.getOwnerComponent().getModel("mainService");
 
             const rows = await Promise.all(toArray(oBeniServizi?.DettaglioLinee).map(async (x) => {
-                debugger
 
-                // const getInfoPO = await API._getData({ model, entity: `/ZEIM_SEARCH_PO_NUMBER('${x.odaIdDocumento}')` });
+                let getInfoPO = null
+                try {
+                    getInfoPO = await API._getData({
+                        model,
+                        entity: model.createKey("/ZEIM_SEARCH_PO_NUMBER", {
+                            PurchaseOrder: x.odaIdDocumento.trim()
+                        })
+                    });
+                } catch (error) {
+                    console.error(error)
+                }
                 return {
                     ...x,
                     // ...this._emptySapFields(),
@@ -303,6 +314,7 @@ sap.ui.define([
                     PurchOrd: x.odaIdDocumento || '',
                     NumeroDDT: x.NumeroDDT || '',
                     DataDDT: x.DataDDT,
+                    odaDataDoc: getInfoPO?.PurchaseOrderDate || ''
                 }
             }))
             return rows;
@@ -550,11 +562,26 @@ sap.ui.define([
         },
         //create invoice by xml
         onCreaByXML: async function (oEvent) {
-            const model = this.getOwnerComponent().getModel("mainService");
-            const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
-            const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, true)
-            const res = await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
-            debugger
+            try {
+                this.getView().setBusyIndicatorDelay(0);
+                this.getView().setBusy(true)
+                const model = this.getOwnerComponent().getModel("mainService");
+                const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
+                const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, true)
+                await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
+            } catch (err) {
+                console.error("Errore nella creazione della fattura")
+                sap.m.MessageBox.error("Errore nella creazione della fattura")
+            } finally {
+                this.getView().setBusy(false)
+                MessageBox.information("Fattura creata con successo", {
+                    actions: [MessageBox.Action.OK],
+                    onClose: () => {
+                        const oRouter = this.getOwnerComponent().getRouter();
+                        oRouter.navTo("RouteHome");
+                    }
+                });
+            }
         }
     });
 });
