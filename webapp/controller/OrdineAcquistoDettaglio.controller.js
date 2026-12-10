@@ -282,6 +282,18 @@ sap.ui.define([
                 DdtDate: ''
             })
         },
+        onChangeMultiInput: function (oEvent) {
+            let token = oEvent.getSource().getTokens()
+            let valueInput = oEvent.getSource().getValue()
+            if (!!valueInput) {
+                oEvent.getSource().setValueState("Error")
+                oEvent.getSource().setValueStateText("Per selezionare un fornitore, utilizzare la funzione di ricerca anziché l’inserimento manuale")
+            } else {
+                oEvent.getSource().setValueState("None")
+                oEvent.getSource().setValueStateText(null)
+
+            }
+        }
 
 
     });
