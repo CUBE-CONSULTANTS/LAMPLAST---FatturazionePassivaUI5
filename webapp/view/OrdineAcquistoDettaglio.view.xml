@@ -301,7 +301,7 @@
                                             <m:Text text="{OrderQuantityUnit}" />
                                         </table:template>
                                     </table:Column>
-                                    <table:Column width="7rem" hAlign="End">
+                                    <!-- <table:Column width="7rem" hAlign="End">
                                         <table:label>
                                             <m:Label text="Importo" />
                                         </table:label>
@@ -314,7 +314,7 @@
                                                         type: 'sap.ui.model.type.Currency'
                                                     }" />
                                         </table:template>
-                                    </table:Column>
+                                    </table:Column> -->
                                     <table:Column width="7rem" hAlign="End">
                                         <table:label>
                                             <m:Label text="Importo valuta società" wrapping="true"/>

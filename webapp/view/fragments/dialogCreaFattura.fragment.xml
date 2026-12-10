@@ -90,9 +90,9 @@
                         <Column width="4rem" demandPopin="true" popinDisplay="Inline">
                             <Text text="UM" />
                         </Column>
-                        <Column width="8rem" hAlign="End" demandPopin="true" popinDisplay="Inline">
+                        <!-- <Column width="8rem" hAlign="End" demandPopin="true" popinDisplay="Inline">
                             <Text text="Importo" />
-                        </Column>
+                        </Column> -->
                         <Column width="9rem" hAlign="End" demandPopin="true" popinDisplay="Inline">
                             <Text text="Importo valuta" />
                         </Column>
@@ -127,13 +127,14 @@
                                         formatOptions: { minFractionDigits: 0, maxFractionDigits: 3 }
                                     }" />
                                 <Text text="{assignSAPDocument>OrderQuantityUnit}" />
-                                <Text text="{
+                                <!-- capire se è corretto per mostrare solo importi /divisa del contabile (non società - company) -->
+                                <!-- <Text text="{
                                         parts: [
                                             { path: 'assignSAPDocument>DocumentAmount' },
                                             { path: 'assignSAPDocument>OrderCurrency' }
                                         ],
                                         type: 'sap.ui.model.type.Currency'
-                                    }" />
+                                    }" /> -->
                                 <Text text="{
                                         parts: [
                                             { path: 'assignSAPDocument>CompanyDocAmount' },

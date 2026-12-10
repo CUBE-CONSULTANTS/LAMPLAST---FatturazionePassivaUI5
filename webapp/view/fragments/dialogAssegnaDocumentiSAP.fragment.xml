@@ -93,9 +93,9 @@
                         <Column width="4rem">
                             <Text text="UM" />
                         </Column>
-                        <Column width="8rem" hAlign="End">
+                        <!-- <Column width="8rem" hAlign="End">
                             <Text text="Importo" />
-                        </Column>
+                        </Column> -->
                         <Column width="9rem" hAlign="End">
                             <Text text="Importo valuta società" />
                         </Column>
@@ -131,13 +131,13 @@
                                         formatOptions: { minFractionDigits: 0, maxFractionDigits: 3 }
                                     }" />
                                 <Text text="{assignSAPDocument>OrderQuantityUnit}" />
-                                <Text text="{
+                                <!-- <Text text="{
                                         parts: [
                                             { path: 'assignSAPDocument>DocumentAmount' },
                                             { path: 'assignSAPDocument>OrderCurrency' }
                                         ],
                                         type: 'sap.ui.model.type.Currency'
-                                    }" />
+                                    }" /> -->
                                 <Text text="{
                                         parts: [
                                             { path: 'assignSAPDocument>CompanyDocAmount' },
