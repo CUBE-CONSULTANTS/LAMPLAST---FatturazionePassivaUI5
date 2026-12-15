@@ -528,7 +528,7 @@ sap.ui.define([
             },
             //ANNULLAMENTO ARCHIVIAZIONE
             onUnarchiveSelected: async function (oEvent) {
-                debugger
+                //debugger
                 const table = this.getView()?.byId("fattureArchiviate")
                 const indexSelected = table?.getSelectedIndices() || []
                 if (indexSelected?.length == 0) {

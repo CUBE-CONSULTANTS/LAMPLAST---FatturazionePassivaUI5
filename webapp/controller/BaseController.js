@@ -1118,7 +1118,7 @@ sap.ui.define([
         },
         //recupero nome fornitore 
         _getSupplierName: function (sSupplier) {
-            debugger
+            //debugger
             const oModel = this.getOwnerComponent().getModel("mainService");
 
             const sPath = oModel.createKey("/zeim_search_supplier_data", {
