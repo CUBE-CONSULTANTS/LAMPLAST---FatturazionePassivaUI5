@@ -216,7 +216,16 @@
 
                                     <table:Column width="8rem" hAlign="End">
                                         <table:label>
-                                            <m:Label text="Documento materiale" wrapping="true"/>
+                                            <m:Label text="Tipo prodotto" />
+                                        </table:label>
+                                        <table:template>
+                                            <m:Text text="{= ${ProductType} === '1' ? 'Materiale' : ${ProductType} === '2' ? 'Servizio' :''}" />
+                                        </table:template>
+                                    </table:Column>
+
+                                    <table:Column width="8rem" hAlign="End">
+                                        <table:label>
+                                            <m:Label text="Doc. Mat./SES" wrapping="true"/>
                                         </table:label>
                                         <table:template>
                                             <m:Text text="{MovDocumentNumber}" />

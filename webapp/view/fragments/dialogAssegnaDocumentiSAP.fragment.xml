@@ -18,7 +18,8 @@
                         </fb:FilterGroupItem>
                         <fb:FilterGroupItem name="Supplier" label="Fornitore" groupName="General" visibleInFilterBar="true">
                             <fb:control>
-                                <MultiInput id="filterSupplier" width="300px" showValueHelp="true" maxTokens="1" valueHelpRequest=".onValueHelpFornitore" tokens="{assignSAPDocument>/filter/Supplier}" change="onChangeMultiInput">
+                                <!-- change="onChangeMultiInput" -->
+                                <MultiInput id="filterSupplier" width="300px" showValueHelp="true" maxTokens="1" valueHelpRequest=".onValueHelpFornitore" tokens="{assignSAPDocument>/filter/Supplier}">
                                     <tokens>
                                         <Token key="{assignSAPDocument>key}" text="{assignSAPDocument>text}" />
                                     </tokens>
@@ -66,7 +67,10 @@
                             <Text text="Testo breve" />
                         </Column>
                         <Column>
-                            <Text text="Documento materiale" />
+                            <Text text="Tipo prodotto"/>
+                        </Column>
+                        <Column hAlign="Center">
+                            <Text text="Doc. Mat./SES" />
                         </Column>
                         <Column >
                             <Text text="Anno doc. materiale" />
@@ -111,10 +115,10 @@
                                     }" />
                                 <Text text="{assignSAPDocument>Material}" />
                                 <Text text="{assignSAPDocument>ItemText}" />
+                                <Text text="{= ${assignSAPDocument>ProductType} === '1' ? 'Materiale' : ${assignSAPDocument>ProductType} === '2' ? 'Servizio' :''}" />
                                 <Text text="{assignSAPDocument>MovDocumentNumber}" />
                                 <Text text="{assignSAPDocument>MovDocumentYear}" />
                                 <Text text="{assignSAPDocument>MovDocumentItem}" />
-
                                 <Text text="{
                                         path: 'assignSAPDocument>MovPostingDate',
                                         formatter:'.formatter.formatDate'

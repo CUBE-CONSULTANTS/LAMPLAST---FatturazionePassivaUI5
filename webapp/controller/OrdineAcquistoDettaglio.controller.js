@@ -8,8 +8,9 @@ sap.ui.define([
     "sap/ui/core/routing/History",
     "../model/createStructure",
     "sap/m/MessageBox",
+    "sap/ui/model/FilterType"
 
-], function (BaseController, MessageToast, API, Filter, formatter, JSONModel, History, createStructure, MessageBox) {
+], function (BaseController, MessageToast, API, Filter, formatter, JSONModel, History, createStructure, MessageBox, FilterType) {
     "use strict";
 
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.OrdineAcquistoDettaglio", {
@@ -58,6 +59,12 @@ sap.ui.define([
             if (!this._addRowForCreateInvoice) {
                 this._addRowForCreateInvoice = await this.loadFragment({
                     name: "com.zeim.fatturazionepassiva.view.fragments.dialogCreaFattura"
+                });
+                const oInput = this.byId("SupplierFilter");
+                oInput.addEventDelegate({
+                    onAfterRendering: function () {
+                        oInput.$("inner").attr("readonly", "readonly");
+                    }
                 });
                 this.getView().addDependent(this._addRowForCreateInvoice);
             }
@@ -256,30 +263,34 @@ sap.ui.define([
         onSelezionaOrdine: async function () {
             const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
             const model = this.getOwnerComponent().getModel("mainService");
-
-            try {
-                this.getView().setBusyIndicatorDelay(0);
-                this.getView().setBusy(true)
-
-                const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, false)
-                await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
-
-            } catch (error) {
-                console.error("Errore nella creazione della fattura")
-                sap.m.MessageBox.error("Errore nella creazione della fattura")
-            } finally {
-                this.getView().setBusy(false)
-                MessageBox.information("Fattura creata con successo", {
-                    actions: [MessageBox.Action.OK],
-                    onClose: () => {
-                        const oRouter = this.getOwnerComponent().getRouter();
-                        oRouter.navTo("RouteHome");
-                    }
-                });
-
+            const dati = await this._getDatiRegistrazione(headerInfo);
+            if (!dati) {
+                return; // annullato
             }
+            // try {
+            //     this.getView().setBusyIndicatorDelay(0);
+            //     this.getView().setBusy(true)
+
+            //     const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, false)
+            //     await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
+
+            // } catch (error) {
+            //     console.error("Errore nella creazione della fattura")
+            //     sap.m.MessageBox.error("Errore nella creazione della fattura")
+            // } finally {
+            //     this.getView().setBusy(false)
+            //     MessageBox.information("Fattura creata con successo", {
+            //         actions: [MessageBox.Action.OK],
+            //         onClose: () => {
+            //             const oRouter = this.getOwnerComponent().getRouter();
+            //             oRouter.navTo("RouteHome");
+            //         }
+            //     });
+
+            // }
 
         },
+        //filterbar
         onFilterBarClear: function () {
             this.getView().getModel("assignSAPDocument").setProperty("/filter", {
                 Supplier: '',
@@ -300,8 +311,140 @@ sap.ui.define([
                 oEvent.getSource().setValueStateText(null)
 
             }
-        }
+        },
+        //DATI REGISTRAZIONE
+        _getDatiRegistrazione: async function (sDocumentDate) {
+            if (!this._oDlgDati) {
+                this._oDlgDati = await this.loadFragment({
+                    name: "com.zeim.fatturazionepassiva.view.fragments.DatiRegistrazione"
+                });
+                this._oDlgDati.setEscapeHandler(() => this.onAnnullaRegistrazione());
+            }
 
+            const oggi = new Date();
+            const minDate = sDocumentDate?.DataFattura ? new Date(sDocumentDate?.DataFattura) : null;
+            if (minDate) {
+                minDate.setHours(0, 0, 0, 0);
+            }
 
+            this._oDlgDati.setModel(new JSONModel({
+                minDate: minDate,
+                maxDate: oggi,
+                PostingDate: oggi,
+                DocumentType: "",
+                TaxCode: ""
+            }), "dlg");
+
+            return new Promise((resolve) => {
+                this._bindDocumentTypes()
+                this._bindTaxCode()
+                this._resolveDati = resolve;
+                this._oDlgDati.open();
+            });
+        },
+
+        onConfermaRegistrazione: function () {
+            const dati = this._oDlgDati.getModel("dlg").getData();
+
+            if (!dati.PostingDate || !this.byId("dpRegistrazione").isValidValue()) {
+                MessageBox.error("Data registrazione non valida");
+                return;
+            }
+            if (!dati.DocumentType || !dati.TaxCode) {
+                MessageBox.error("Compila tipo documento e codice IVA");
+                return;
+            }
+
+            this._oDlgDati.close();
+            this._resolveDati({ ...dati });
+        },
+
+        onAnnullaRegistrazione: function () {
+            this._oDlgDati.close();
+            this._resolveDati(null);
+        },
+        onChangePostingDate: function (oEvent) {
+            const oPicker = oEvent.getSource()
+            const bValid = oEvent.getParameter("valid")
+            const bOk = bValid && !!oPicker.getValue();
+
+            oPicker.setValueState(bOk ? "None" : "Error");
+            oPicker.setValueStateText("Inserire una data compresa tra la data fattura e oggi");
+
+            return bOk;
+        },
+
+        //gestione filtri 
+        _getDocTypeFilters: function () {
+            const oDlgModel = this.getView().getModel()
+            return [
+                new Filter("Bukrs", "EQ", oDlgModel.getProperty("/SelectedInvoice/CompanyCode")),
+                new Filter("BlartAde", "EQ", oDlgModel.getProperty("/SelectedInvoice/TipoDocAdE"))
+            ];
+        },
+
+        _bindDocumentTypes: async function () {
+            const oDlgModel = this._oDlgDati.getModel("dlg");
+            const oSelect = this.byId("selDocType");
+
+            // oDlgModel.setProperty("/DocumentType", "");
+            oSelect.bindAggregation("items", {
+                path: "mainService>/ZC_EIM_TPDOP",
+                filters: this._getDocTypeFilters(),
+                template: new sap.ui.core.ListItem({
+                    key: "{mainService>Blart}",
+                    text: "{mainService>Blart}",
+                    additionalText: "{mainService>BlartAde}"
+                }),
+                templateShareable: false,
+                events: {
+                    dataReceived: (oEvt) => {
+                        if (oEvt.getParameter("error")) { return; }
+                        if (oDlgModel.getProperty("/DocumentType")) { return; }
+
+                        const aCtx = oEvt.getSource().getCurrentContexts();
+                        const oDefault = aCtx
+                            .map((oCtx) => oCtx.getObject())
+                            .find((o) => o.Xdeft === true || o.Xdeft === "X");
+
+                        if (oDefault) {
+                            oDlgModel.setProperty("/DocumentType", oDefault.Blart);
+                        }
+                    }
+                }
+            });
+        },
+        // _bindTaxCode: function () {
+        //     const oDlgModel = this._oDlgDati.getModel("dlg");
+        //     const oSelect = this.byId("selTaxCode");
+        //     debugger
+        //     oSelect.bindAggregation("items", {
+        //         path: "mainService>/ZEIM_TaxCode",
+        //         filters: [
+        //             new Filter("CompanyCode", "EQ", this.getView().getModel().getProperty("/SelectedInvoice/CompanyCode"))
+        //         ],
+        //         template: new sap.ui.core.ListItem({
+        //             key: "{mainService>TaxCode}",
+        //             text: "{mainService>TaxCode}",
+        //             additionalText: "{mainService>TaxCodeName}"
+        //         }),
+        //         templateShareable: false,
+        //         events: {
+        //             dataReceived: (oEvt) => {
+        //                 if (oEvt.getParameter("error")) { return; }
+        //                 if (oDlgModel.getProperty("/DocumentType")) { return; }
+
+        //                 const aCtx = oEvt.getSource().getCurrentContexts();
+        //                 const oDefault = aCtx
+        //                     .map((oCtx) => oCtx.getObject())
+        //                     .find((o) => o.Xdeft === true || o.Xdeft === "X");
+
+        //                 if (oDefault) {
+        //                     oDlgModel.setProperty("/DocumentType", oDefault.Blart);
+        //                 }
+        //             }
+        //         }
+        //     });
+        // }
     });
 });

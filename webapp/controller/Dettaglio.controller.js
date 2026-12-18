@@ -145,11 +145,104 @@ sap.ui.define([
                 MessageToast.show("FileName fattura mancante");
                 return { fattura: {}, rows: [] };
             }
-            const data = await API._getData({
-                model: oModel, entity: oModel.createKey("/ZEIM_DettaglioFattura", {
-                    FileName: sFileName
+            // const data = await API._getData({
+            //     model: oModel, entity: oModel.createKey("/ZEIM_DettaglioFattura", {
+            //         FileName: sFileName
+            //     })
+            // })
+            const data =
+            {
+                "Data": JSON.stringify({
+                    "FatturaElettronicaBody": {
+                        "DatiGenerali": {
+                            "DatiGeneraliDocumento": {
+                                "TipoDocumento": "TD01",
+                                "Divisa": "EUR",
+                                "Data": "2026-12-01",
+                                "Numero": "123/2026",
+                                "ImportoTotaleDocumento": 1830.00
+                            },
+                            "DatiOrdineAcquisto": [
+                                {
+                                    "RiferimentoNumeroLinea": ["1", "2"],
+                                    "IdDocumento": "4500000116",
+                                    "Data": "2026-11-15",
+                                    "NumItem": "10"
+                                },
+                                {
+                                    "RiferimentoNumeroLinea": "3",
+                                    "IdDocumento": "4500012346",
+                                    "Data": "2026-11-20",
+                                    "NumItem": "20"
+                                }
+                            ],
+                            "DatiDDT": [
+                                {
+                                    "NumeroDDT": "DDT-001",
+                                    "DataDDT": "2026-11-25",
+                                    "RiferimentoNumeroLinea": ["1", "2"]
+                                },
+                                {
+                                    "NumeroDDT": "DDT-002",
+                                    "DataDDT": "2026-11-28",
+                                    "RiferimentoNumeroLinea": "3"
+                                }
+                            ]
+                        },
+                        "DatiBeniServizi": {
+                            "DettaglioLinee": [
+                                {
+                                    "NumeroLinea": 1,
+                                    "CodiceArticolo": {
+                                        "CodiceTipo": "SKU",
+                                        "CodiceValore": "ART-001"
+                                    },
+                                    "Descrizione": "Materiale informatico",
+                                    "Quantita": 2,
+                                    "UnitaMisura": "PZ",
+                                    "PrezzoUnitario": 500.00,
+                                    "PrezzoTotale": 1000.00,
+                                    "AliquotaIVA": 22.00
+                                },
+                                {
+                                    "NumeroLinea": 2,
+                                    "CodiceArticolo": {
+                                        "CodiceTipo": "SKU",
+                                        "CodiceValore": "ART-002"
+                                    },
+                                    "Descrizione": "Monitor professionale 27 pollici",
+                                    "Quantita": 1,
+                                    "UnitaMisura": "PZ",
+                                    "PrezzoUnitario": 300.00,
+                                    "PrezzoTotale": 300.00,
+                                    "AliquotaIVA": 22.00
+                                },
+                                {
+                                    "NumeroLinea": 3,
+                                    "CodiceArticolo": {
+                                        "CodiceTipo": "SKU",
+                                        "CodiceValore": "ART-003"
+                                    },
+                                    "Descrizione": "Servizi di installazione",
+                                    "Quantita": 1,
+                                    "UnitaMisura": "ORA",
+                                    "PrezzoUnitario": 200.00,
+                                    "PrezzoTotale": 200.00,
+                                    "AliquotaIVA": 22.00
+                                }
+                            ],
+                            "DatiRiepilogo": [
+                                {
+                                    "AliquotaIVA": 22.00,
+                                    "ImponibileImporto": 1500.00,
+                                    "Imposta": 330.00,
+                                    "EsigibilitaIVA": "I"
+                                }
+                            ]
+                        }
+                    }
                 })
-            })
+            }
             return this._bindFatturaData(JSON?.parse(data?.Data) || {}, headerInfo);
 
         },
@@ -219,7 +312,7 @@ sap.ui.define([
                     PurchOrd: x.odaIdDocumento || '',
                     NumeroDDT: x.NumeroDDT || '',
                     DataDDT: x.DataDDT,
-                    odaDataDoc: getInfoPO?.PurchaseOrderDate || ''
+                    // odaDataDoc: getInfoPO?.PurchaseOrderDate || ''
                 }
             }))
             return rows;
@@ -291,6 +384,12 @@ sap.ui.define([
             if (!this._assegnaDocumentiSAP) {
                 this._assegnaDocumentiSAP = await this.loadFragment({
                     name: "com.zeim.fatturazionepassiva.view.fragments.dialogAssegnaDocumentiSAP"
+                });
+                const oInput = this.byId("filterSupplier");
+                oInput.addEventDelegate({
+                    onAfterRendering: function () {
+                        oInput.$("inner").attr("readonly", "readonly");
+                    }
                 });
                 this.getView().addDependent(this._assegnaDocumentiSAP);
             }
