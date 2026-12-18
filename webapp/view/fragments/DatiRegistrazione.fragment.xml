@@ -4,7 +4,8 @@
     <Dialog id="dlgRegistrazione" title="Dati di registrazione" afterClose=".onDialogAfterClose">
         <f:SimpleForm editable="true">
             <Label text="Data registrazione" required="true"/>
-            <DatePicker value="{path:'dlg>/PostingDate',  formatter:'.formatter.formatDate'}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" minDate="{dlg>/minDate}" maxDate="{dlg>/maxDate}" change=".onChangePostingDate"/>
+            <DatePicker value="{path:'dlg>/PostingDate', type: 'sap.ui.model.type.Date',
+        formatOptions: { pattern: 'dd/MM/yyyy' }}" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" minDate="{dlg>/minDate}" maxDate="{dlg>/maxDate}" change=".onChangePostingDate"/>
 
             <Label text="Tipo documento" required="true"/>
             <Select id="selDocType" selectedKey="{dlg>/DocumentType}" forceSelection="false" width="100%" showSecondaryValues="true"/>

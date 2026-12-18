@@ -627,8 +627,9 @@ sap.ui.define([
                         }
                     });
                 } catch (err) {
-                    console.error("Errore nella creazione della fattura")
-                    sap.m.MessageBox.error("Errore nella creazione della fattura")
+                    const errorText = JSON.parse(error?.responseText)?.error?.message?.value || "Errore nella creazione della fattura"
+                    sap.m.MessageBox.error(errorText)
+                    console.error(errorText)
                 } finally {
                     this.getView().setBusy(false)
 
