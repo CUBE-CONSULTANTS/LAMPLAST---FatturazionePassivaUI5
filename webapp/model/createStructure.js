@@ -1,4 +1,6 @@
-sap.ui.define([], function () {
+sap.ui.define([
+  "./formatter"
+], function (formatter) {
   "use strict";
   const propertyToRemoveBody = ["Company", "Supplier", "PurchOrd", "DdtNumber", "DdtDate"]
 
@@ -28,6 +30,19 @@ sap.ui.define([], function () {
           )
         }
       })
+    },
+    _insertRegistrationDataIntoStructure: function (headerInfo, rows, datiRegistrazione) {
+      const { DocumentType, PostingDate, TaxCode } = datiRegistrazione
+      //DocumentType 
+      headerInfo['DocumentType'] = DocumentType
+      //add postingDate
+      headerInfo['PostingDate'] = formatter._toEdmDate(PostingDate)
+      //add taxcode per tutte le righe
+      rows.forEach(element => {
+        element['TaxCode'] = TaxCode
+      })
+      return { headerInfo, rows }
+
     }
   };
 });

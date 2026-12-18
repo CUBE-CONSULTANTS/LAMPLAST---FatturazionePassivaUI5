@@ -145,104 +145,104 @@ sap.ui.define([
                 MessageToast.show("FileName fattura mancante");
                 return { fattura: {}, rows: [] };
             }
-            // const data = await API._getData({
-            //     model: oModel, entity: oModel.createKey("/ZEIM_DettaglioFattura", {
-            //         FileName: sFileName
-            //     })
-            // })
-            const data =
-            {
-                "Data": JSON.stringify({
-                    "FatturaElettronicaBody": {
-                        "DatiGenerali": {
-                            "DatiGeneraliDocumento": {
-                                "TipoDocumento": "TD01",
-                                "Divisa": "EUR",
-                                "Data": "2026-12-01",
-                                "Numero": "123/2026",
-                                "ImportoTotaleDocumento": 1830.00
-                            },
-                            "DatiOrdineAcquisto": [
-                                {
-                                    "RiferimentoNumeroLinea": ["1", "2"],
-                                    "IdDocumento": "4500000116",
-                                    "Data": "2026-11-15",
-                                    "NumItem": "10"
-                                },
-                                {
-                                    "RiferimentoNumeroLinea": "3",
-                                    "IdDocumento": "4500012346",
-                                    "Data": "2026-11-20",
-                                    "NumItem": "20"
-                                }
-                            ],
-                            "DatiDDT": [
-                                {
-                                    "NumeroDDT": "DDT-001",
-                                    "DataDDT": "2026-11-25",
-                                    "RiferimentoNumeroLinea": ["1", "2"]
-                                },
-                                {
-                                    "NumeroDDT": "DDT-002",
-                                    "DataDDT": "2026-11-28",
-                                    "RiferimentoNumeroLinea": "3"
-                                }
-                            ]
-                        },
-                        "DatiBeniServizi": {
-                            "DettaglioLinee": [
-                                {
-                                    "NumeroLinea": 1,
-                                    "CodiceArticolo": {
-                                        "CodiceTipo": "SKU",
-                                        "CodiceValore": "ART-001"
-                                    },
-                                    "Descrizione": "Materiale informatico",
-                                    "Quantita": 2,
-                                    "UnitaMisura": "PZ",
-                                    "PrezzoUnitario": 500.00,
-                                    "PrezzoTotale": 1000.00,
-                                    "AliquotaIVA": 22.00
-                                },
-                                {
-                                    "NumeroLinea": 2,
-                                    "CodiceArticolo": {
-                                        "CodiceTipo": "SKU",
-                                        "CodiceValore": "ART-002"
-                                    },
-                                    "Descrizione": "Monitor professionale 27 pollici",
-                                    "Quantita": 1,
-                                    "UnitaMisura": "PZ",
-                                    "PrezzoUnitario": 300.00,
-                                    "PrezzoTotale": 300.00,
-                                    "AliquotaIVA": 22.00
-                                },
-                                {
-                                    "NumeroLinea": 3,
-                                    "CodiceArticolo": {
-                                        "CodiceTipo": "SKU",
-                                        "CodiceValore": "ART-003"
-                                    },
-                                    "Descrizione": "Servizi di installazione",
-                                    "Quantita": 1,
-                                    "UnitaMisura": "ORA",
-                                    "PrezzoUnitario": 200.00,
-                                    "PrezzoTotale": 200.00,
-                                    "AliquotaIVA": 22.00
-                                }
-                            ],
-                            "DatiRiepilogo": [
-                                {
-                                    "AliquotaIVA": 22.00,
-                                    "ImponibileImporto": 1500.00,
-                                    "Imposta": 330.00,
-                                    "EsigibilitaIVA": "I"
-                                }
-                            ]
-                        }
-                    }
+            const data = await API._getData({
+                model: oModel, entity: oModel.createKey("/ZEIM_DettaglioFattura", {
+                    FileName: sFileName
                 })
-            }
+            })
+            // const data =
+            // {
+            //     "Data": JSON.stringify({
+            //         "FatturaElettronicaBody": {
+            //             "DatiGenerali": {
+            //                 "DatiGeneraliDocumento": {
+            //                     "TipoDocumento": "TD01",
+            //                     "Divisa": "EUR",
+            //                     "Data": "2026-12-01",
+            //                     "Numero": "123/2026",
+            //                     "ImportoTotaleDocumento": 1830.00
+            //                 },
+            //                 "DatiOrdineAcquisto": [
+            //                     {
+            //                         "RiferimentoNumeroLinea": ["1", "2"],
+            //                         "IdDocumento": "4500000116",
+            //                         "Data": "2026-11-15",
+            //                         "NumItem": "10"
+            //                     },
+            //                     {
+            //                         "RiferimentoNumeroLinea": "3",
+            //                         "IdDocumento": "4500012346",
+            //                         "Data": "2026-11-20",
+            //                         "NumItem": "20"
+            //                     }
+            //                 ],
+            //                 "DatiDDT": [
+            //                     {
+            //                         "NumeroDDT": "DDT-001",
+            //                         "DataDDT": "2026-11-25",
+            //                         "RiferimentoNumeroLinea": ["1", "2"]
+            //                     },
+            //                     {
+            //                         "NumeroDDT": "DDT-002",
+            //                         "DataDDT": "2026-11-28",
+            //                         "RiferimentoNumeroLinea": "3"
+            //                     }
+            //                 ]
+            //             },
+            //             "DatiBeniServizi": {
+            //                 "DettaglioLinee": [
+            //                     {
+            //                         "NumeroLinea": 1,
+            //                         "CodiceArticolo": {
+            //                             "CodiceTipo": "SKU",
+            //                             "CodiceValore": "ART-001"
+            //                         },
+            //                         "Descrizione": "Materiale informatico",
+            //                         "Quantita": 2,
+            //                         "UnitaMisura": "PZ",
+            //                         "PrezzoUnitario": 500.00,
+            //                         "PrezzoTotale": 1000.00,
+            //                         "AliquotaIVA": 22.00
+            //                     },
+            //                     {
+            //                         "NumeroLinea": 2,
+            //                         "CodiceArticolo": {
+            //                             "CodiceTipo": "SKU",
+            //                             "CodiceValore": "ART-002"
+            //                         },
+            //                         "Descrizione": "Monitor professionale 27 pollici",
+            //                         "Quantita": 1,
+            //                         "UnitaMisura": "PZ",
+            //                         "PrezzoUnitario": 300.00,
+            //                         "PrezzoTotale": 300.00,
+            //                         "AliquotaIVA": 22.00
+            //                     },
+            //                     {
+            //                         "NumeroLinea": 3,
+            //                         "CodiceArticolo": {
+            //                             "CodiceTipo": "SKU",
+            //                             "CodiceValore": "ART-003"
+            //                         },
+            //                         "Descrizione": "Servizi di installazione",
+            //                         "Quantita": 1,
+            //                         "UnitaMisura": "ORA",
+            //                         "PrezzoUnitario": 200.00,
+            //                         "PrezzoTotale": 200.00,
+            //                         "AliquotaIVA": 22.00
+            //                     }
+            //                 ],
+            //                 "DatiRiepilogo": [
+            //                     {
+            //                         "AliquotaIVA": 22.00,
+            //                         "ImponibileImporto": 1500.00,
+            //                         "Imposta": 330.00,
+            //                         "EsigibilitaIVA": "I"
+            //                     }
+            //                 ]
+            //             }
+            //         }
+            //     })
+            // }
             return this._bindFatturaData(JSON?.parse(data?.Data) || {}, headerInfo);
 
         },
@@ -566,26 +566,71 @@ sap.ui.define([
         },
         //create invoice by xml
         onCreaByXML: async function (oEvent) {
-            try {
-                this.getView().setBusyIndicatorDelay(0);
-                this.getView().setBusy(true)
-                const model = this.getOwnerComponent().getModel("mainService");
-                const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
-                const payload = createStructure.getInvoiceData(headerInfo, supplierInfo, rows, true)
-                await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
-            } catch (err) {
-                console.error("Errore nella creazione della fattura")
-                sap.m.MessageBox.error("Errore nella creazione della fattura")
-            } finally {
-                this.getView().setBusy(false)
-                MessageBox.information("Fattura creata con successo", {
-                    actions: [MessageBox.Action.OK],
-                    onClose: () => {
-                        const oRouter = this.getOwnerComponent().getRouter();
-                        oRouter.navTo("RouteHome");
-                    }
+            this.openDialogRegisterData()
+
+        },
+        //apertura dialog dati registrazione
+        openDialogRegisterData: async function (sDocumentDate) {
+            if (!this._oDlgDati) {
+                this._oDlgDati = await this.loadFragment({
+                    name: "com.zeim.fatturazionepassiva.view.fragments.DatiRegistrazione"
                 });
+                this._oDlgDati.setEscapeHandler(() => this.onAnnullaRegistrazione());
             }
-        }
+
+            const oggi = new Date();
+            const minDate = sDocumentDate?.DataFattura ? new Date(sDocumentDate?.DataFattura) : null;
+            if (minDate) {
+                minDate.setHours(0, 0, 0, 0);
+            }
+
+            this._oDlgDati.setModel(new sap.ui.model.json.JSONModel({
+                minDate: minDate,
+                maxDate: oggi,
+                PostingDate: oggi,
+                DocumentType: "",
+                TaxCode: ""
+            }), "dlg");
+
+            return new Promise((resolve) => {
+                this._bindDocumentTypes()
+                this._resolveDati = resolve;
+                this._oDlgDati.open();
+            });
+        },
+        onDialogConferma: async function () {
+            const response = await this.openConfirmDialog("Sei sicuro di voler salvare?")
+            const model = this.getOwnerComponent().getModel("mainService");
+            const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
+            const datiRegistrazione = this._oDlgDati.getModel("dlg").getProperty("/");
+            const { headerInfo: header, rows: row } = createStructure._insertRegistrationDataIntoStructure(headerInfo, rows, datiRegistrazione)
+
+            if (response == 'OK') {
+                //chiusura dialog dati registrazione 
+                this.closeRegisterDialog()
+                //
+                try {
+                    this.getView().setBusyIndicatorDelay(0);
+                    this.getView().setBusy(true)
+
+                    const payload = createStructure.getInvoiceData(header, supplierInfo, row, true)
+                    await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
+                    MessageBox.information("Fattura creata con successo", {
+                        actions: [MessageBox.Action.OK],
+                        onClose: () => {
+                            const oRouter = this.getOwnerComponent().getRouter();
+                            oRouter.navTo("RouteHome");
+                        }
+                    });
+                } catch (err) {
+                    console.error("Errore nella creazione della fattura")
+                    sap.m.MessageBox.error("Errore nella creazione della fattura")
+                } finally {
+                    this.getView().setBusy(false)
+
+                }
+            }
+        },
+
     });
 });

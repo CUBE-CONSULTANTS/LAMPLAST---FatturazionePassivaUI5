@@ -10,15 +10,14 @@
             <Select id="selDocType" selectedKey="{dlg>/DocumentType}" forceSelection="false" width="100%" showSecondaryValues="true"/>
 
             <Label text="Codice IVA" required="true"/>
-            <!-- <Select id="selTaxCode" selectedKey="{dlg>/TaxCode}" forceSelection="false" width="100%" showSecondaryValues="true"/> -->
-
-            <!-- <Input value="{dlg>/TaxCode}" showValueHelp="true" valueHelpRequest=".onTaxCodeValueHelp"/> -->
+            <Label text="Codice IVA" required="true"/>
+            <Input id="inpTaxCode" value="{dlg>/TaxCode}" showSuggestion="true" showValueHelp="true" valueHelpOnly="true" valueHelpRequest=".onTaxCodeValueHelp" width="100%"/>
         </f:SimpleForm>
         <beginButton>
             <Button text="Conferma" type="Emphasized" press=".onDialogConferma"/>
         </beginButton>
         <endButton>
-            <Button text="Annulla" press=".onDialogAnnulla"/>
+            <Button text="Annulla" press=".closeRegisterDialog"/>
         </endButton>
     </Dialog>
 </core:FragmentDefinition>
