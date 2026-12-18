@@ -294,16 +294,20 @@ sap.ui.define([
             const rows = await Promise.all(toArray(oBeniServizi?.DettaglioLinee).map(async (x) => {
 
                 let getInfoPO = null
-                try {
-                    getInfoPO = await API._getData({
-                        model,
-                        entity: model.createKey("/ZEIM_SEARCH_PO_NUMBER", {
-                            PurchaseOrder: x.odaIdDocumento.trim()
-                        })
-                    });
-                } catch (error) {
-                    console.error(error)
+                if (!!x.odaIdDocumento) {
+                    try {
+                        getInfoPO = await API._getData({
+                            model,
+                            entity: model.createKey("/ZEIM_SEARCH_PO_NUMBER", {
+                                PurchaseOrder: x.odaIdDocumento.trim()
+                            })
+                        });
+                    } catch (error) {
+                        console.error(error)
+                    }
                 }
+
+                // debugger
                 return {
                     ...x,
                     // ...this._emptySapFields(),
@@ -312,7 +316,7 @@ sap.ui.define([
                     PurchOrd: x.odaIdDocumento || '',
                     NumeroDDT: x.NumeroDDT || '',
                     DataDDT: x.DataDDT,
-                    // odaDataDoc: getInfoPO?.PurchaseOrderDate || ''
+                    PurchaseOrder: getInfoPO?.PurchaseOrder || ''
                 }
             }))
             return rows;

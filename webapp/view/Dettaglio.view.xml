@@ -268,7 +268,7 @@
                                             <m:Text text="{path:'odaDataDoc', formatter:'.formatter.formatDate'}" wrapping="false" visible="{= (parseFloat(${Quantita}) || 0) !== 0 &amp;&amp; (parseFloat(${PrezzoUnitario}) || 0) !== 0}"/>
                                         </table:template>
                                     </table:Column>
-                                    <table:Column width="7rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
+                                    <table:Column width="9rem" visible="{= ${viewModel>/ui/mode} === 'edit' }">
                                         <table:label>
                                             <m:Label text="OdA SAP" />
                                         </table:label>
