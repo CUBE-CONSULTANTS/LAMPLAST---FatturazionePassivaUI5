@@ -314,7 +314,9 @@ sap.ui.define([
                 maxDate: oggi,
                 PostingDate: oggi,
                 DocumentType: "",
-                TaxCode: ""
+                TaxCode: "",
+                state: { PostingDate: "None", DocumentType: "None", TaxCode: "None" },
+                stateText: { PostingDate: "", DocumentType: "", TaxCode: "" }
             }), "dlg");
 
             return new Promise((resolve) => {
@@ -324,6 +326,10 @@ sap.ui.define([
             });
         },
         onDialogConferma: async function (oEvent) {
+            if (!this._validateDatiRegistrazione()) {
+                MessageBox.error("Compilare tutti i campi obbligatori");
+                return;
+            }
             const response = await this.openConfirmDialog("Sei sicuro di voler salvare?")
             const model = this.getOwnerComponent().getModel("mainService");
             const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
@@ -333,8 +339,6 @@ sap.ui.define([
             if (response == 'OK') {
                 //chiusura dialog dati registrazione 
                 this.closeRegisterDialog()
-                //
-
                 try {
                     this.getView().setBusyIndicatorDelay(0);
                     this.getView().setBusy(true)
@@ -392,138 +396,28 @@ sap.ui.define([
             return bOk;
         },
 
-        // //gestione filtri 
-        // _getDocTypeFilters: function () {
-        //     const oDlgModel = this.getView().getModel()
-        //     return [
-        //         new Filter("Bukrs", "EQ", oDlgModel.getProperty("/SelectedInvoice/CompanyCode")),
-        //         new Filter("BlartAde", "EQ", oDlgModel.getProperty("/SelectedInvoice/TipoDocAdE"))
-        //     ];
-        // },
+        // Controllo campi obbligatori della dialog Dati registrazione
+        _validateDatiRegistrazione: function () {
+            const oModel = this._oDlgDati.getModel("dlg");
+            const oDati = oModel.getData();
 
-        // _bindDocumentTypes: async function () {
-        //     const oDlgModel = this._oDlgDati.getModel("dlg");
-        //     const oSelect = this.byId("selDocType");
+            const oChecks = {
+                PostingDate: {
+                    ok: !!oDati.PostingDate,
+                    text: "Inserire una data compresa tra la data fattura e oggi"
+                },
+                DocumentType: { ok: !!oDati.DocumentType, text: "Il tipo documento è obbligatorio" },
+                TaxCode: { ok: !!oDati.TaxCode, text: "Il codice IVA è obbligatorio" }
+            };
 
-        //     oSelect.bindAggregation("items", {
-        //         path: "mainService>/ZC_EIM_TPDOP",
-        //         filters: this._getDocTypeFilters(),
-        //         template: new sap.ui.core.ListItem({
-        //             key: "{mainService>Blart}",
-        //             text: "{mainService>Blart}",
-        //             additionalText: "{mainService>BlartAde}"
-        //         }),
-        //         templateShareable: false,
-        //         events: {
-        //             dataReceived: (oEvt) => {
-        //                 if (oEvt.getParameter("error")) { return; }
-        //                 if (oDlgModel.getProperty("/DocumentType")) { return; }
+            let bValid = true;
+            Object.entries(oChecks).forEach(([sKey, { ok, text }]) => {
+                oModel.setProperty(`/state/${sKey}`, ok ? "None" : "Error");
+                oModel.setProperty(`/stateText/${sKey}`, ok ? "" : text);
+                if (!ok) { bValid = false; }
+            });
 
-        //                 const aCtx = oEvt.getSource().getCurrentContexts();
-        //                 const oDefault = aCtx
-        //                     .map((oCtx) => oCtx.getObject())
-        //                     .find((o) => o.Xdeft === true || o.Xdeft === "X");
-
-        //                 if (oDefault) {
-        //                     oDlgModel.setProperty("/DocumentType", oDefault.Blart);
-        //                 }
-        //             }
-        //         }
-        //     });
-        // },
-        // //valuehelp taxcode number
-        // onTaxCodeValueHelp: function () {
-        //     const oDlgModel = this._oDlgDati.getModel("dlg");
-        //     const oODataModel = this.getOwnerComponent().getModel("mainService");
-        //     const sCompany = this.getView().getModel().getProperty("/SelectedInvoice/CompanyCode");
-        //     const oVHModel = new JSONModel({ items: [] });
-
-        //     const oVHD = new ValueHelpDialog({
-        //         title: "Codice IVA",
-        //         supportMultiselect: false,
-        //         supportRanges: false,
-        //         key: "TaxCode",
-        //         descriptionKey: "TaxCodeName",
-        //         ok: (oEvt) => {
-        //             const oToken = oEvt.getParameter("tokens")[0];
-        //             if (oToken) {
-        //                 const sKey = oToken.getKey();
-        //                 const oRow = oVHModel.getProperty("/items").find((r) => r.TaxCode === sKey) || {};
-        //                 oDlgModel.setProperty("/TaxCode", sKey);
-        //                 oDlgModel.setProperty("/TaxCodeName", oRow.TaxCodeName || "");
-        //             }
-        //             oVHD.close();
-        //         },
-        //         cancel: () => oVHD.close(),
-        //         afterClose: () => oVHD.destroy()
-        //     });
-
-        //     const fnFilter = () => {
-        //         const sQuery = oBasicSearch.getValue();
-        //         oVHD.getTableAsync().then((oTable) => {
-        //             const oBinding = oTable.getBinding("rows") || oTable.getBinding("items");
-        //             if (!oBinding) { return; }
-        //             oBinding.filter(sQuery ? [new Filter({
-        //                 filters: [
-        //                     new Filter("TaxCode", FilterOperator.Contains, sQuery),
-        //                     new Filter("TaxCodeName", FilterOperator.Contains, sQuery)
-        //                 ],
-        //                 and: false
-        //             })] : []);
-        //         });
-        //     };
-
-        //     const oBasicSearch = new SearchField({ search: fnFilter });
-        //     const oFilterBar = new FilterBar({
-        //         advancedMode: true,
-        //         isRunningInValueHelpDialog: true,
-        //         basicSearch: oBasicSearch,
-        //         search: fnFilter
-        //     });
-        //     oVHD.setFilterBar(oFilterBar);
-
-        //     oVHD.getTableAsync().then((oTable) => {
-        //         oTable.setModel(oVHModel);
-        //         oTable.setModel(new JSONModel({
-        //             cols: [
-        //                 { label: "Codice", template: "TaxCode", width: "8rem" },
-        //                 { label: "Descrizione", template: "TaxCodeName" }
-        //             ]
-        //         }), "columns");
-
-        //         if (oTable.bindRows) {
-        //             oTable.bindRows("/items");
-        //         } else {
-        //             oTable.bindItems({
-        //                 path: "/items",
-        //                 template: new ColumnListItem({
-        //                     type: "Active",
-        //                     cells: [new Text({ text: "{TaxCode}" }), new Text({ text: "{TaxCodeName}" })]
-        //                 })
-        //             });
-        //         }
-        //         oVHD.update();
-        //     }).catch((e) => console.error("Errore tabella VHD", e));
-
-        //     oVHD.setBusy(true);
-        //     oODataModel.read("/ZEIM_TaxCode", {
-        //         filters: [new Filter("CompanyCode", FilterOperator.EQ, sCompany)],
-        //         urlParameters: { "$top": 1000 },
-        //         success: (oData) => {
-        //             oVHModel.setProperty("/items", oData.results || []);
-        //             oVHD.setBusy(false);
-        //             oVHD.update();
-        //         },
-        //         error: (e) => {
-        //             oVHD.setBusy(false);
-        //             console.error("Errore lettura ZEIM_TaxCode", e);
-        //         }
-        //     });
-
-        //     this._oDlgDati.addDependent(oVHD);
-        //     oVHD.open();
-        // },
-
-
+            return bValid;
+        },
     });
 });
