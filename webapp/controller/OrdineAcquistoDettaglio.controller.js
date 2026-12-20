@@ -338,12 +338,15 @@ sap.ui.define([
                 try {
                     this.getView().setBusyIndicatorDelay(0);
                     this.getView().setBusy(true)
-
                     const payload = createStructure.getInvoiceData(header, supplierInfo, row, false)
                     await API._setData({ model, entity: '/ZEIM_CAP_SUPPLIERINVOICE_H', body: payload })
                     MessageBox.information("Fattura creata con successo", {
                         actions: [MessageBox.Action.OK],
                         onClose: () => {
+                            this.getOwnerComponent().setModel(new sap.ui.model.json.JSONModel({
+                                numDoc: header?.NumeroFattura || '',
+                                selectedTab: "Parked"
+                            }), "homeFilter")
                             const oRouter = this.getOwnerComponent().getRouter();
                             oRouter.navTo("RouteHome");
                         }

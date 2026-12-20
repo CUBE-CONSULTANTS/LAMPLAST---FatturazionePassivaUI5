@@ -18,6 +18,93 @@ sap.ui.define([
     return BaseController.extend("com.zeim.fatturazionepassiva.controller.Home", {
         formatter: formatter,
 
+        // onInit() {
+        //     sap.ui.getCore().getEventBus().subscribe("fatture", "clearSelection", this._onClearSelection, this);
+
+        //     // ViewModel (flow + contatori)
+        //     var oViewModel = new sap.ui.model.json.JSONModel({
+        //         counts: {
+        //             All: 0,
+        //             NotAllowed: 0,   // stato 0
+        //             Working: 0,      // stato 1
+        //             Parked: 0,       // stato 2
+        //             Processed: 0,    // stato 3
+        //         },
+        //         ui: {
+        //             canOpenCreateApps: false,
+        //             canBlocca: false,
+        //             canArchivia: false,
+        //             canSblocca: false,
+        //             canStorno: false,
+        //             enableAssignCompany: false,
+        //             rowContentHeight: 64
+        //         }
+
+        //     });
+        //     this.getView().setModel(oViewModel, "viewModel");
+
+        //     const oHomeFilters = new sap.ui.model.json.JSONModel({
+        //         SupplierTokens: [],
+        //         TipoDocAdeTokens: [],
+        //         NomeFornitoreTokens: []
+        //     });
+        //     this.getView().setModel(oHomeFilters, "homeFilters");
+
+
+        //     // Modello locale per la tabella
+        //     var oFattureModel = new sap.ui.model.json.JSONModel({ results: [] });
+        //     this.getView().setModel(oFattureModel, "fattureModel");
+        //     debugger
+
+        //     this.oFilterBar = this.byId("filterBar");
+
+        //     // Inizializza paginazione
+        //     this._pagination = {
+        //         top: 200,
+        //         skip: 0,
+        //         hasMore: true,
+        //         isLoading: false
+        //     };
+
+
+        //     // Se arrivo dal salvataggio fattura, il modello globale "homeFilter" esiste:
+        //     // preseleziono il tab "Parcheggiate" e prefiltro la tabella sul numero documento dell'XML
+        //     const oFilterModel = this.getOwnerComponent().getModel("homeFilter")
+        //     if (oFilterModel) {
+        //         const sNumDoc = oFilterModel.getProperty("/numDoc");
+        //         const sTab = oFilterModel.getProperty("/selectedTab");
+        //         //set value on filter
+        //         debugger
+        //         this.byId("inputNrDoc").setValue(sNumDoc)
+        //         this.byId("idIconTabBar").setSelectedKey(sTab)
+        //         //recupero dei filtri 
+        //         const aFilters = this._buildMainFiltersFromFilterBar();
+        //         debugger
+        //         this._bindTable(true, aFilters);
+
+
+        //     } else {
+        //         // Primo caricamento
+        //         this._bindTable();
+        //     }
+
+
+        //     this._registerForP13n(this.byId("idTreeTable"));
+
+        //     const oTable = this.byId("idTreeTable");
+        //     if (oTable) {
+        //         this._aInitialColumnOrder = oTable.getColumns().slice(); // come in Archiviate
+        //     }
+
+        //     this._initVariantManagement();
+        //     this._applyInitialVariant();
+        //     Engine.getInstance().attachStateChange((oEvt) => {
+        //         if (oEvt.getParameter("control") === this.byId("idTreeTable")) {
+        //             this._updateRowHeight();
+        //         }
+        //     });
+        //     this._updateRowHeight();
+        // },
         onInit() {
             sap.ui.getCore().getEventBus().subscribe("fatture", "clearSelection", this._onClearSelection, this);
 
@@ -28,7 +115,7 @@ sap.ui.define([
                     NotAllowed: 0,   // stato 0
                     Working: 0,      // stato 1
                     Parked: 0,       // stato 2
-                    Processed: 0,    // stato 3
+                    Processed: 0     // stato 3
                 },
                 ui: {
                     canOpenCreateApps: false,
@@ -39,7 +126,6 @@ sap.ui.define([
                     enableAssignCompany: false,
                     rowContentHeight: 64
                 }
-
             });
             this.getView().setModel(oViewModel, "viewModel");
 
@@ -49,7 +135,6 @@ sap.ui.define([
                 NomeFornitoreTokens: []
             });
             this.getView().setModel(oHomeFilters, "homeFilters");
-
 
             // Modello locale per la tabella
             var oFattureModel = new sap.ui.model.json.JSONModel({ results: [] });
@@ -64,9 +149,6 @@ sap.ui.define([
                 hasMore: true,
                 isLoading: false
             };
-
-            // Primo caricamento
-            this._bindTable();
 
             this._registerForP13n(this.byId("idTreeTable"));
 
@@ -83,6 +165,38 @@ sap.ui.define([
                 }
             });
             this._updateRowHeight();
+
+            // Il caricamento dati parte dalla route
+            this.getOwnerComponent().getRouter()
+                .getRoute("RouteHome")
+                .attachPatternMatched(this._onRouteMatched, this);
+        },
+        _onRouteMatched() {
+            // Se arrivo dal salvataggio fattura, il modello globale "homeFilter" esiste:
+            // preseleziono il tab "Parcheggiate" e prefiltro la tabella sul numero documento dell'XML
+            const oFilterModel = this.getOwnerComponent().getModel("homeFilter");
+            const sNumDoc = oFilterModel && oFilterModel.getProperty("/numDoc");
+            if (!!oFilterModel && !!sNumDoc) {
+                const sTab = oFilterModel.getProperty("/selectedTab");
+                this.byId("inputNrDoc").setValue(sNumDoc);
+                if (sTab) {
+                    this.byId("idIconTabBar").setSelectedKey(sTab);
+                }
+
+                // Recupero i filtri dalla filter bar e ricarico la tabella da zero
+                const aFilters = this._buildMainFiltersFromFilterBar();
+                this._bindTable(true, aFilters);
+                this.getIconTabFilterInfo()
+
+                // Svuoto il modello per non riapplicare il filtro alle navigazioni successive
+                oFilterModel.setData({ numDoc: "", selectedTab: "" });
+
+                this._bLoaded = true;
+            } else if (!this._bLoaded) {
+                // Primo caricamento normale
+                this._bindTable();
+                this._bLoaded = true;
+            }
         },
         _updateRowHeight: function () {
             const oTable = this.byId("idTreeTable");
