@@ -7,7 +7,7 @@
             <DatePicker value="{path:'dlg>/PostingDate', type: 'sap.ui.model.type.Date', formatOptions: { pattern: 'dd/MM/yyyy' }}" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" minDate="{dlg>/minDate}" maxDate="{dlg>/maxDate}" valueState="{dlg>/state/PostingDate}" valueStateText="{dlg>/stateText/PostingDate}" change=".onChangePostingDate"/>
 
             <Label text="Tipo documento" required="true"/>
-            <Select selectedKey="{dlg>/DocumentType}" forceSelection="false" width="100%" showSecondaryValues="true" valueState="{dlg>/state/DocumentType}" valueStateText="{dlg>/stateText/DocumentType}" change=".onChangeRequired"/>
+            <Select id="selDocType" selectedKey="{dlg>/DocumentType}" forceSelection="false" width="100%" showSecondaryValues="true" valueState="{dlg>/state/DocumentType}" valueStateText="{dlg>/stateText/DocumentType}" change=".onChangeRequired"/>
 
             <Label text="Codice IVA" required="true"/>
             <Input value="{dlg>/TaxCode}" showSuggestion="true" showValueHelp="true" valueHelpOnly="true" valueHelpRequest=".onTaxCodeValueHelp" width="100%" valueState="{dlg>/state/TaxCode}" valueStateText="{dlg>/stateText/TaxCode}"/>
