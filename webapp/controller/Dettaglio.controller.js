@@ -593,7 +593,9 @@ sap.ui.define([
                 maxDate: oggi,
                 PostingDate: oggi,
                 DocumentType: "",
-                TaxCode: ""
+                TaxCode: "",
+                state: { PostingDate: "None", DocumentType: "None", TaxCode: "None" },
+                stateText: { PostingDate: "", DocumentType: "", TaxCode: "" }
             }), "dlg");
 
             return new Promise((resolve) => {
@@ -603,6 +605,10 @@ sap.ui.define([
             });
         },
         onDialogConferma: async function () {
+            if (!this._validateDatiRegistrazione()) {
+                MessageBox.error("Compilare tutti i campi obbligatori");
+                return;
+            }
             const response = await this.openConfirmDialog("Sei sicuro di voler salvare?")
             const model = this.getOwnerComponent().getModel("mainService");
             const { SelectedInvoice: headerInfo = {}, SupplierInfo: supplierInfo = {}, row: rows = [] } = this.getView().getModel().getProperty("/")
@@ -622,11 +628,15 @@ sap.ui.define([
                     MessageBox.information("Fattura creata con successo", {
                         actions: [MessageBox.Action.OK],
                         onClose: () => {
+                            this.getOwnerComponent().setModel(new sap.ui.model.json.JSONModel({
+                                numDoc: header?.NumeroFattura || '',
+                                selectedTab: "Parked"
+                            }), "homeFilter")
                             const oRouter = this.getOwnerComponent().getRouter();
                             oRouter.navTo("RouteHome");
                         }
                     });
-                } catch (err) {
+                } catch (error) {
                     const errorText = JSON.parse(error?.responseText)?.error?.message?.value || "Errore nella creazione della fattura"
                     sap.m.MessageBox.error(errorText)
                     console.error(errorText)
@@ -636,6 +646,28 @@ sap.ui.define([
                 }
             }
         },
+        // Controllo campi obbligatori della dialog Dati registrazione
+        _validateDatiRegistrazione: function () {
+            const oModel = this._oDlgDati.getModel("dlg");
+            const oDati = oModel.getData();
 
+            const oChecks = {
+                PostingDate: {
+                    ok: !!oDati.PostingDate,
+                    text: "Inserire una data compresa tra la data fattura e oggi"
+                },
+                DocumentType: { ok: !!oDati.DocumentType, text: "Il tipo documento è obbligatorio" },
+                TaxCode: { ok: !!oDati.TaxCode, text: "Il codice IVA è obbligatorio" }
+            };
+
+            let bValid = true;
+            Object.entries(oChecks).forEach(([sKey, { ok, text }]) => {
+                oModel.setProperty(`/state/${sKey}`, ok ? "None" : "Error");
+                oModel.setProperty(`/stateText/${sKey}`, ok ? "" : text);
+                if (!ok) { bValid = false; }
+            });
+
+            return bValid;
+        },
     });
 });
